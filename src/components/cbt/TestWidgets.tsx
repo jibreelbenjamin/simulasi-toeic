@@ -69,7 +69,7 @@ export function ReviewOptions({
   const [item, setItem] = useState<number | null>(null);
   const cur = cats[cat];
 
-  const modal = useWindowsModal("background");
+  const modal = useWindowsModal();
   const select = () => {
     const target: ReviewTarget | null =
       cat === 3 ? { kind: "end" } : item !== null ? { kind: "question", display: item } : null;

@@ -2,16 +2,16 @@
 
 import { useEffect, useRef, useState } from "react";
 import { unlockAudio } from "@/lib/audio";
-import { playSystemSound, type SystemSound } from "@/lib/sfx";
+import { playSystemSound } from "@/lib/sfx";
 
 const CLOSE_MS = 120;
 const FLASH_MS = 600;
 
 /**
- * Behaviour of a modal window on Windows: it pops in with a system sound, fades out when a
- * button closes it, and a click outside it dings and makes it flash.
+ * Behaviour of a modal window on Windows: it pops in with the system sound, fades out when a
+ * button closes it, and a click outside it sounds again and makes it flash.
  */
-export function useWindowsModal(sound: SystemSound) {
+export function useWindowsModal() {
   const [closing, setClosing] = useState(false);
   const [flashing, setFlashing] = useState(false);
   const timers = useRef<number[]>([]);
@@ -19,9 +19,9 @@ export function useWindowsModal(sound: SystemSound) {
 
   useEffect(() => {
     // Once per pop-up, also under Strict Mode's double effects.
-    if (!played.current) playSystemSound(sound);
+    if (!played.current) playSystemSound();
     played.current = true;
-  }, [sound]);
+  }, []);
   useEffect(() => {
     const list = timers.current;
     return () => list.forEach((t) => window.clearTimeout(t));
@@ -37,7 +37,7 @@ export function useWindowsModal(sound: SystemSound) {
 
   const onBackdropMouseDown = (e: React.MouseEvent) => {
     if (e.target !== e.currentTarget || flashing || closing) return;
-    playSystemSound("ding");
+    playSystemSound();
     setFlashing(true);
     timers.current.push(window.setTimeout(() => setFlashing(false), FLASH_MS));
   };
@@ -125,7 +125,7 @@ export function MessageBox({
   buttons: MsgButton[];
 }) {
   const first = useRef<HTMLButtonElement>(null);
-  const modal = useWindowsModal(icon === "warning" ? "exclamation" : "background");
+  const modal = useWindowsModal();
   useEffect(() => {
     first.current?.focus();
   }, []);

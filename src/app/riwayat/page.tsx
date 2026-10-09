@@ -10,7 +10,8 @@ export default function RiwayatPage() {
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Riwayat Hasil</h1>
         <div className="flex gap-3 text-sm">
-          <Link href="/" className="text-[#0000b4] underline">TOEIC CBT</Link>
+          <Link href="/" className="text-[#0000b4] underline">Beranda</Link>
+          <Link href="/simulasi" className="text-[#0000b4] underline">Simulasi Asli</Link>
           <Link href="/latihan" className="text-[#0000b4] underline">Mode Latihan</Link>
         </div>
       </div>

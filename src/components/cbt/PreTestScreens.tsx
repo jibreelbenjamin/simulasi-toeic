@@ -47,11 +47,13 @@ export function RegulationScreen({ onNext, onCancel }: { onNext: () => void; onC
 // ---------------------------------------------------------------------------
 export function IdentityScreen({
   authKey,
+  adminNo,
   initial,
   onConfirm,
   onCancel,
 }: {
   authKey: string;
+  adminNo: string;
   initial: Identity | null;
   onConfirm: (id: Identity) => void;
   onCancel: () => void;
@@ -94,7 +96,7 @@ export function IdentityScreen({
         <span className={`${row} left-[24px] top-[16px]`}>Authorization Key</span>
         <input readOnly value={authKey} className="cbt-input absolute left-[156px] top-[14px] w-[193px]" />
         <span className={`${row} left-[761px] top-[16px]`}>Admin No.</span>
-        <input readOnly value={CBT.adminNo} className="cbt-input absolute left-[842px] top-[14px] w-[70px]" />
+        <input readOnly value={adminNo} className="cbt-input absolute left-[842px] top-[14px] w-[70px]" />
 
         <div className="absolute left-0 right-0 top-[53px] h-[281px] border-y border-[#a0a0a0]">
           <div className="absolute bottom-0 left-[474px] top-0 border-l border-[#a0a0a0]" />

@@ -257,6 +257,7 @@ body {
   border-color: var(--cbt-accent);
 }
 .cbt-input[readonly],
+.cbt-input.is-readonly,
 .cbt-input:disabled {
   background: #f0f0f0;
   color: #6d6d6d;
@@ -392,4 +393,34 @@ select.cbt-input {
 
 .cbt-volume input[type="range"] {
   accent-color: var(--cbt-accent);
+}
+
+/* Login credentials spinning into place */
+.cbt-roll-char,
+.cbt-settle-char {
+  display: inline-block;
+  white-space: pre;
+}
+.cbt-roll-char {
+  color: #8a8a8a;
+  filter: blur(0.4px);
+  animation: cbt-roll 0.12s linear infinite;
+}
+.cbt-settle-char {
+  animation: cbt-settle 0.24s cubic-bezier(0.2, 0.9, 0.3, 1.35);
+}
+@keyframes cbt-roll {
+  0% { transform: translateY(-4px); opacity: 0.4; }
+  50% { transform: translateY(1px); opacity: 1; }
+  100% { transform: translateY(4px); opacity: 0.4; }
+}
+@keyframes cbt-settle {
+  from { transform: translateY(-7px); opacity: 0.2; }
+  to { transform: none; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cbt-roll-char,
+  .cbt-settle-char {
+    animation: none;
+  }
 }

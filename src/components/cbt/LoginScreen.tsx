@@ -1,24 +1,68 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { CBT } from "@/lib/cbt";
+import { useRouter } from "next/navigation";
+import { startTransition, useState } from "react";
+import { useRolling } from "@/hooks/useRolling";
+import { loadCbtSession } from "@/lib/cbt-session";
+import { randomAdminNo, randomAuthKey } from "@/lib/credentials";
 import { CbtButton, MessageBox } from "./Controls";
 import { Shell } from "./Shell";
 
 /* eslint-disable @next/next/no-img-element */
 
-/** ITC login dialog: Admin No. (fixed for the package) + Authorization Key. */
-export function LoginScreen({ onLogin }: { onLogin: (authKey: string) => void }) {
+/** Credentials to fill in: those of an unfinished test (so it resumes), otherwise new random ones. */
+function initialCredentials() {
+  const saved = loadCbtSession();
+  if (saved) return { authKey: saved.authKey, adminNo: saved.adminNo ?? randomAdminNo() };
+  return { authKey: randomAuthKey(), adminNo: randomAdminNo() };
+}
+
+/** A .cbt-input box whose characters spin before they lock in. */
+function RollingBox({ shown, settled, length, readOnly, className }: {
+  shown: string;
+  settled: number;
+  length: number;
+  readOnly?: boolean;
+  className: string;
+}) {
+  return (
+    <div className={`cbt-input flex items-center ${readOnly ? "is-readonly" : ""} ${className}`} aria-busy="true">
+      {Array.from({ length }, (_, i) => (
+        <span key={`${i}-${i < settled}`} aria-hidden className={i < settled ? "cbt-settle-char" : "cbt-roll-char"}>
+          {shown[i] ?? "0"}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** ITC login dialog: Admin No. + Authorization Key, both filled in automatically. */
+export function LoginScreen({
+  onLogin,
+  onCancel,
+}: {
+  onLogin: (authKey: string, adminNo: string) => void;
+  /** Called with the navigation to the onboarding page, so the next visit draws new credentials. */
+  onCancel: () => void;
+}) {
+  const router = useRouter();
+  const [creds] = useState(initialCredentials);
   const [tab, setTab] = useState<"login" | "service">("login");
-  const [key, setKey] = useState("");
+  const [key, setKey] = useState(creds.authKey);
   const [error, setError] = useState(false);
 
+  const admin = useRolling(creds.adminNo, { spin: 350, stagger: 60 });
+  const auth = useRolling(creds.authKey, { delay: 150 });
+  const ready = admin.done && auth.done;
+
   const enter = () => {
+    if (!ready) return;
     if (!/^\d{10}$/.test(key.trim())) return setError(true);
-    onLogin(key.trim());
+    onLogin(key.trim(), creds.adminNo);
   };
 
+  const keyBox = "absolute left-[70px] top-[111px] w-[221px]";
   return (
     <Shell>
       <div className="flex min-h-full flex-col items-center justify-center px-2 py-10">
@@ -49,34 +93,53 @@ export function LoginScreen({ onLogin }: { onLogin: (authKey: string) => void })
             <label className="absolute left-[70px] top-[27px]" htmlFor="admin">
               Admin No.
             </label>
-            <input id="admin" readOnly value={CBT.adminNo} className="cbt-input absolute left-[70px] top-[48px] w-[221px]" />
+            {admin.done ? (
+              <input id="admin" readOnly value={creds.adminNo} className="cbt-input absolute left-[70px] top-[48px] w-[221px]" />
+            ) : (
+              <RollingBox
+                {...admin}
+                length={creds.adminNo.length}
+                readOnly
+                className="absolute left-[70px] top-[48px] w-[221px]"
+              />
+            )}
             <label className="absolute left-[72px] top-[90px]" htmlFor="authkey">
               Authorization Key
             </label>
+            {!auth.done ? (
+              <RollingBox {...auth} length={creds.authKey.length} readOnly={tab === "service"} className={keyBox} />
+            ) : tab === "login" ? (
+              <input
+                id="authkey"
+                autoFocus
+                inputMode="numeric"
+                maxLength={10}
+                autoComplete="off"
+                value={key}
+                onChange={(e) => setKey(e.target.value.replace(/\D/g, ""))}
+                onKeyDown={(e) => e.key === "Enter" && enter()}
+                className={`cbt-input ${keyBox}`}
+              />
+            ) : (
+              <input id="authkey" readOnly value={key} className={`cbt-input ${keyBox}`} />
+            )}
             {tab === "login" ? (
               <>
-                <input
-                  id="authkey"
-                  autoFocus
-                  inputMode="numeric"
-                  maxLength={10}
-                  autoComplete="off"
-                  value={key}
-                  onChange={(e) => setKey(e.target.value.replace(/\D/g, ""))}
-                  onKeyDown={(e) => e.key === "Enter" && enter()}
-                  className="cbt-input absolute left-[70px] top-[111px] w-[221px]"
-                />
-                <CbtButton label="Enter" small className="absolute left-[334px] top-[66px] w-[99px]" onClick={enter} />
+                <CbtButton label="Enter" small disabled={!ready} className="absolute left-[334px] top-[66px] w-[99px]" onClick={enter} />
                 <CbtButton
                   label="Cancel"
                   small
                   className="absolute left-[334px] top-[107px] w-[99px]"
-                  onClick={() => setKey("")}
+                  onClick={() =>
+                    startTransition(() => {
+                      onCancel();
+                      router.push("/");
+                    })
+                  }
                 />
               </>
             ) : (
               <>
-                <input id="authkey" readOnly value={key} className="cbt-input absolute left-[70px] top-[111px] w-[221px]" />
                 <Link href="/riwayat" className="cbt-btn is-small absolute left-[334px] top-[66px] inline-flex w-[99px] items-center justify-center">
                   Riwayat
                 </Link>
@@ -89,10 +152,6 @@ export function LoginScreen({ onLogin }: { onLogin: (authKey: string) => void })
             <span className="absolute bottom-[4px] right-[6px] text-[11px] text-[#1f3864]">Ver. CBTHB 1.2</span>
           </div>
         </div>
-        <p className="max-w-[521px] text-center text-[12px] text-[#808080]">
-          Simulasi: Authorization Key berupa 10 digit angka bebas, mis. 2386402114. Kode yang sama melanjutkan tes yang
-          belum selesai.
-        </p>
       </div>
       {error && (
         <MessageBox

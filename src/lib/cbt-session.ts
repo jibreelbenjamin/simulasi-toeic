@@ -24,6 +24,8 @@ export interface CbtSession {
   version: 2;
   id: string;
   authKey: string;
+  /** Admin No. shown at login (absent in sessions saved before it was randomised). */
+  adminNo?: string;
   stage: CbtStage;
   identity: Identity | null;
   questionnaire: Record<number, string>;

@@ -5,9 +5,10 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
 
 ## Fitur
 
-- **Simulasi CBT** (`/`) — tiruan program ITC "TOEIC CBT" (Visual FoxPro), logika dan tampilannya
+- **Onboarding** (`/`) — pilih Simulasi Asli atau Mode Latihan (simulasi disarankan di desktop).
+- **Simulasi Asli** (`/simulasi`) — tiruan program ITC "TOEIC CBT" (Visual FoxPro), logika dan tampilannya
   diambil dari tabel `iDTebooks` program aslinya:
-  - Alur: Login (Admin No. + Authorization Key 10 digit) → Regulation → Test Taker Identity →
+  - Alur: Login (Admin No. dan Authorization Key 10 digit diisi acak otomatis) → Regulation → Test Taker Identity →
     Questionnaire (14 soal, dengan aturan lompat) → About: TOEIC → Confidentiality Agreement → tes.
   - Layar 1024 px dengan posisi soal, pilihan, gambar, dan kotak teks persis dari `DETQUEST`,
     `MSTGAMBAR`, `MSTXTADI`; Part 1 dan Part 7 memakai jendela kiri/kanan (`LEFTWIND` 65%).
@@ -16,7 +17,7 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
   - Listening berjalan otomatis (narasi + jeda dari `MSTSUARA`/`DETSUARA`), timer 45 menit tersembunyi;
     Reading timer 75 menit, petunjuk pindah otomatis setelah 30 detik, Back hanya ke layar soal
     sebelumnya dalam Part yang sama, Mark for Review, layar Stop dengan Review Options dan Finish.
-  - Authorization Key yang sama melanjutkan tes yang belum selesai.
+  - Bila ada tes yang belum selesai, login terisi kredensial tes itu sehingga tes dilanjutkan.
 - **Latihan per Part** (`/latihan`) — pilih Part, putar ulang/jeda audio, pindah soal bebas,
   tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio.
 - **Riwayat** (`/riwayat`) — Score Report (estimasi Listening/Reading/Total), rincian per Part,
@@ -84,7 +85,7 @@ python3 -I scripts/build-cbt-data.py "/path/ke/TOEIC CBT/iDTebooks" src/data/cbt
 ## Struktur
 
 ```
-src/app/                 halaman: / (CBT), /latihan, /riwayat, /hasil
+src/app/                 halaman: / (onboarding), /simulasi (CBT), /latihan, /riwayat, /hasil
 src/components/cbt/      program CBT: login, layar pra-tes, layar soal, review, score report
 src/components/exam/     mode latihan: layar soal, navigasi, pemutar audio, pembahasan
 src/data/                exam.json, cbt.json (tata letak CBT), passages, answer-key.ts, transcripts.json

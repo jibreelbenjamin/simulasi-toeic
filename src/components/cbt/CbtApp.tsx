@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { unlockAudio } from "@/lib/audio";
+import { CBT } from "@/lib/cbt";
 import { buildForm, randomForm, toOriginal } from "@/lib/form";
 import { addHistory, newId, type HistoryRecord } from "@/lib/session";
 import { clearCbtSession, loadCbtSession, saveCbtSession, type CbtSession } from "@/lib/cbt-session";
@@ -14,12 +15,14 @@ import { TestRunner } from "./TestRunner";
 /**
  * The CBT program flow: Login → Regulation → Test Taker Identity → Questionnaire →
  * About: TOEIC → test (Listening, Reading) → End of Test → score report.
- * Logging in again with the same Authorization Key resumes an unfinished test.
+ * The login dialog fills in the credentials of an unfinished test, so logging in resumes it.
  */
 export default function CbtApp() {
   const [session, setSession] = useState<CbtSession | null>(null);
   const [record, setRecord] = useState<HistoryRecord | null>(null);
   const [volume, setVolume] = useState(0.8);
+  // The route stays mounted while hidden, so a new login dialog is keyed in on Cancel.
+  const [loginKey, setLoginKey] = useState(0);
 
   useEffect(() => {
     if (session) saveCbtSession(session);
@@ -27,7 +30,7 @@ export default function CbtApp() {
 
   const update = useCallback((fn: (s: CbtSession) => CbtSession) => setSession((s) => (s ? fn(s) : s)), []);
 
-  const login = (authKey: string) => {
+  const login = (authKey: string, adminNo: string) => {
     unlockAudio();
     const saved = loadCbtSession();
     if (saved && saved.authKey === authKey) return setSession(saved);
@@ -36,6 +39,7 @@ export default function CbtApp() {
       version: 2,
       id: newId(),
       authKey,
+      adminNo,
       stage: "regulation",
       identity: null,
       questionnaire: {},
@@ -82,7 +86,7 @@ export default function CbtApp() {
   };
 
   if (record) return <CbtResult record={record} onDone={() => setRecord(null)} />;
-  if (!session) return <LoginScreen onLogin={login} />;
+  if (!session) return <LoginScreen key={loginKey} onLogin={login} onCancel={() => setLoginKey((k) => k + 1)} />;
 
   const name = session.identity?.name ?? "";
   switch (session.stage) {
@@ -97,6 +101,7 @@ export default function CbtApp() {
         <Shell>
           <IdentityScreen
             authKey={session.authKey}
+            adminNo={session.adminNo ?? CBT.adminNo}
             initial={session.identity}
             onConfirm={(identity) => update((s) => ({ ...s, identity, stage: "questionnaire" }))}
             onCancel={cancel}

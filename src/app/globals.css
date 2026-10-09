@@ -1,0 +1,189 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f4f5f7;
+  --surface: #ffffff;
+  --surface-2: #f8f9fb;
+  --ink: #16202e;
+  --muted: #5b6676;
+  --line: #e1e5eb;
+  --line-strong: #c9d0d9;
+  --brand: #0d5c3f;
+  --brand-ink: #ffffff;
+  --brand-soft: #e5f2ec;
+  --accent: #127a52;
+  --warn: #b45309;
+  --warn-soft: #fff4e5;
+  --ok: #15803d;
+  --ok-soft: #e8f6ed;
+  --bad: #c2410c;
+  --bad-soft: #fdeee6;
+  --focus: #2563eb;
+  color-scheme: light;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
+  --color-brand-soft: var(--brand-soft);
+  --color-accent: var(--accent);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-paper: var(--font-arimo), Arial, Helvetica, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* ---------- Passage text (Part 7) ---------- */
+
+.paper {
+  font-family: var(--font-paper);
+  color: #111;
+  line-height: 1.42;
+}
+
+.paper p {
+  margin: 0 0 0.55em;
+}
+
+.paper p:last-child {
+  margin-bottom: 0;
+}
+
+.paper p.sig {
+  margin-bottom: 0;
+}
+
+.paper .title {
+  font-weight: 700;
+  font-size: 1.12em;
+  text-align: center;
+  margin-bottom: 0.6em;
+}
+
+.paper .title span {
+  font-weight: 400;
+  font-size: 0.85em;
+  font-style: italic;
+}
+
+.paper ul {
+  margin: 0 0 0.55em;
+  padding-left: 1.3em;
+  list-style: disc;
+}
+
+.paper li {
+  margin-bottom: 0.3em;
+}
+
+.paper .pos {
+  white-space: nowrap;
+  letter-spacing: 0.02em;
+}
+
+.paper table {
+  border-collapse: collapse;
+  margin: 0.2em 0 0.7em;
+  width: 100%;
+  font-size: 0.95em;
+}
+
+.paper th,
+.paper td {
+  border: 1px solid #555;
+  padding: 0.18em 0.45em;
+  text-align: left;
+}
+
+.paper th {
+  background: #eee;
+}
+
+.paper .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6em;
+}
+
+.paper .lines {
+  white-space: nowrap;
+}
+
+/* Text drawn on top of a frame image; sizes scale with the image width. */
+.passage-frame {
+  container-type: inline-size;
+  position: relative;
+}
+
+.passage-region {
+  position: absolute;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 1.1cqw 1.4cqw;
+  scrollbar-width: thin;
+}
+
+/* Newspaper-style article (Part 7 texts without a frame image). */
+.article {
+  container-type: inline-size;
+}
+
+.article .paper {
+  font-size: 15px;
+}
+
+@container (min-width: 720px) {
+  .article .paper.two-col {
+    column-count: 2;
+    column-gap: 2.2em;
+    column-rule: 1px solid #ddd;
+  }
+}
+
+/* Thin progress stripes for audio */
+@keyframes pulse-dot {
+  0%,
+  100% {
+    opacity: 0.35;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pulse-dot {
+  animation: pulse-dot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot {
+    animation: none;
+  }
+}

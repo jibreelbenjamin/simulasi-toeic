@@ -20,7 +20,7 @@ const arimo = Arimo({
 
 export const metadata: Metadata = {
   title: {
-    default: "Simulasi TOEIC Listening & Reading",
+    default: "TOEIC CBT",
     template: "%s · Simulasi TOEIC",
   },
   description: "Simulasi ujian TOEIC Listening & Reading berbasis komputer: 200 soal, audio, gambar, dan skor estimasi.",

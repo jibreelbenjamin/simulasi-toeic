@@ -1,3 +1,5 @@
+import cbt from "./cbt.json";
+
 // Part 7 passage text. In the original CBT the images are empty frames (e-mail windows,
 // web pages, memos) and the passage text was drawn on top of them. Each region below is a
 // pixel box inside the image's natural size where the text belongs.
@@ -21,28 +23,8 @@ export type PassageLayout =
 
 const pos = (n: number) => `<b class="pos">—[${n}]—</b>`;
 
-/** "Questions 147-148 refer to the following ___." (Parts 6 and 7) */
-export const REFERS: Record<string, string> = {
-  "094": "announcement",
-  "095": "information",
-  "096": "notice",
-  "097": "article",
-  "099": "Web page",
-  "100": "online comments",
-  "101": "e-mail",
-  "102": "notice",
-  "103": "article",
-  "104": "information",
-  "105": "text-message chain",
-  "106": "e-mail",
-  "107": "online chat discussion",
-  "108": "article",
-  "109": "e-mails",
-  "110": "memo and e-mail",
-  "111": "advertisement, form, and e-mail",
-  "112": "e-mails and gift certificate",
-  "113": "e-mails and information",
-};
+/** "Questions 147-148 refer to the following ___." — labels used by the CBT (TBLQUESTION). */
+export const REFERS: Record<string, string> = cbt.labels;
 
 export const PASSAGES: Record<string, PassageLayout> = {
   "099": {

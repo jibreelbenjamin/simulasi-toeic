@@ -14,9 +14,11 @@ function Loading() {
 }
 
 const ExamApp = dynamic(() => import("./exam/ExamApp"), { ssr: false, loading: Loading });
+const CbtApp = dynamic(() => import("./cbt/CbtApp"), { ssr: false, loading: () => null });
 const HistoryList = dynamic(() => import("./HistoryList"), { ssr: false, loading: () => null });
 const SavedResult = dynamic(() => import("./SavedResult"), { ssr: false, loading: Loading });
 
 export const ExamView = ({ mode }: { mode: Mode }) => <ExamApp mode={mode} />;
+export const CbtView = () => <CbtApp />;
 export const HistoryView = () => <HistoryList />;
 export const SavedResultView = () => <SavedResult />;

@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useHistory } from "@/hooks/useHistory";
 import { ResultScreen } from "./exam/ResultScreen";
+import { CbtResult } from "./cbt/CbtResult";
 
 export default function SavedResult() {
+  const router = useRouter();
   const id = useSearchParams().get("id");
   const history = useHistory();
   const record = (id ? history.find((r) => r.id === id) : history[0]) ?? null;
@@ -22,5 +24,6 @@ export default function SavedResult() {
     );
   }
 
+  if (record.cbt) return <CbtResult key={record.id} record={record} onDone={() => router.push("/riwayat")} />;
   return <ResultScreen key={record.id} record={record} />;
 }

@@ -5,15 +5,23 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
 
 ## Fitur
 
-- **Simulasi Ujian Penuh** (`/simulasi`) — alur seperti CBT: pernyataan kerahasiaan, petunjuk umum,
-  Listening Part 1–4 yang diputar sekali dan berpindah soal otomatis (lengkap dengan waktu menjawab
-  5/8/12 detik), lalu Reading Part 5–7 dengan timer 75 menit, daftar soal, dan tanda "tinjau".
+- **Simulasi CBT** (`/`) — tiruan program ITC "TOEIC CBT" (Visual FoxPro), logika dan tampilannya
+  diambil dari tabel `iDTebooks` program aslinya:
+  - Alur: Login (Admin No. + Authorization Key 10 digit) → Regulation → Test Taker Identity →
+    Questionnaire (14 soal, dengan aturan lompat) → About: TOEIC → Confidentiality Agreement → tes.
+  - Layar 1024 px dengan posisi soal, pilihan, gambar, dan kotak teks persis dari `DETQUEST`,
+    `MSTGAMBAR`, `MSTXTADI`; Part 1 dan Part 7 memakai jendela kiri/kanan (`LEFTWIND` 65%).
+  - 10 urutan layar (A–J, `MSTRANDOM`) × 10 urutan pilihan (0–9, `DETRANDOM`) dipilih acak per
+    peserta; nomor soal mengikuti urutan tampil.
+  - Listening berjalan otomatis (narasi + jeda dari `MSTSUARA`/`DETSUARA`), timer 45 menit tersembunyi;
+    Reading timer 75 menit, petunjuk pindah otomatis setelah 30 detik, Back hanya ke layar soal
+    sebelumnya dalam Part yang sama, Mark for Review, layar Stop dengan Review Options dan Finish.
+  - Authorization Key yang sama melanjutkan tes yang belum selesai.
 - **Latihan per Part** (`/latihan`) — pilih Part, putar ulang/jeda audio, pindah soal bebas,
   tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio.
-- **Hasil** — estimasi skor Listening/Reading/Total (10–990), rincian per Part, grid jawaban benar/salah,
-  dialog pembahasan (soal, kunci, audio, transkrip), ekspor CSV dan cetak.
-- Progres tersimpan otomatis di `localStorage`; sesi bisa dilanjutkan setelah halaman tertutup.
-- Tampilan responsif; teks bacaan di ponsel bisa digeser menyamping.
+- **Riwayat** (`/riwayat`) — Score Report (estimasi Listening/Reading/Total), rincian per Part,
+  Answer Sheet, dan layar review per soal (kunci, audio, transkrip).
+- Progres tersimpan otomatis di `localStorage`.
 
 ## Pemetaan data
 
@@ -67,19 +75,20 @@ node scripts/build-exam-data.mjs "/path/ke/TOEIC_200_Soal_HTML_dan_Semua_Aset_Of
 Skrip ini menulis `src/data/exam.json` dan menyalin aset yang dipakai ke `public/assets`
 (foto dikompres ke JPEG). Perubahan manual pada `exam.json` akan tertimpa — simpan koreksi di skrip.
 
+Tata letak dan logika CBT dibaca dari folder data program aslinya:
+
+```bash
+python3 -I scripts/build-cbt-data.py "/path/ke/TOEIC CBT/iDTebooks" src/data/cbt.json
+```
+
 ## Struktur
 
 ```
-src/app/                 halaman: beranda, /simulasi, /latihan, /hasil
-src/components/exam/     layar ujian, navigasi soal, pemutar audio, hasil & pembahasan
-src/data/                exam.json, passages.ts (teks Part 7), answer-key.ts, transcripts.json
-src/lib/                 alur tes, susunan narasi audio, skor, penyimpanan
+src/app/                 halaman: / (CBT), /latihan, /riwayat, /hasil
+src/components/cbt/      program CBT: login, layar pra-tes, layar soal, review, score report
+src/components/exam/     mode latihan: layar soal, navigasi, pemutar audio, pembahasan
+src/data/                exam.json, cbt.json (tata letak CBT), passages, answer-key.ts, transcripts.json
+src/lib/                 form CBT (urutan acak), narasi audio, skor, penyimpanan
 scripts/                 konversi data sumber
-public/assets/           gambar & audio
+public/assets/, public/cbt/   gambar & audio soal, artwork program CBT
 ```
-
-## Hak cipta
-
-Materi tes TOEIC® adalah hak cipta Educational Testing Service (ETS). Pastikan penggunaan dan
-penyebarannya sesuai lisensi yang Anda miliki. Situs ini disetel `noindex` agar tidak muncul di
-mesin pencari.

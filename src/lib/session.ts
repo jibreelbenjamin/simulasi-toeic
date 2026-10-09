@@ -30,6 +30,8 @@ export interface HistoryRecord {
   finishedAt: number;
   /** True when the Reading timer ran out. */
   timedOut?: boolean;
+  /** CBT delivery: form variants and answers as numbered on screen. */
+  cbt?: { screenVariant: string; optionVariant: string; displayAnswers: Answers; authKey: string };
 }
 
 const SESSION_KEY = (mode: Mode) => `toeic-sim:session:${mode}`;

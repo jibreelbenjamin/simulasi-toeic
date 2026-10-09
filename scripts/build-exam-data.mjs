@@ -218,17 +218,17 @@ const POOL = {
   refer: (n) => `audio_pool/pool_5_${pad(n)}.mp3`,
 };
 
-// "...refer to the following ___." chosen per set from the conversation/talk content.
-// 023-027 are clips the test centre recorded specifically for this form's graphic sets.
+// "...refer to the following ___." clip per set, as listed in the CBT's MSTSUARA table
+// (sound 2 of each set, group 5 of TBLSOUND).
 const REFER_CLIP = {
-  "037": 2, "038": 9, "039": 2, "040": 2, "041": 2, "042": 2, "043": 2, // 9 = with three speakers
-  "044": 2, "045": 2, "046": 2, "047": 2, "048": 23, "049": 19, // 23 = and chart, 19 = and list
+  "037": 2, "038": 9, "039": 2, "040": 2, "041": 2, "042": 2, "043": 2, // 2 = conversation, 9 = with three speakers
+  "044": 2, "045": 2, "046": 2, "047": 2, "048": 23, "049": 23, // 23 = conversation and chart
   "051": 1, // announcement
   "052": 8, // telephone message
   "053": 14, // introduction
   "054": 24, // broadcast
   "055": 8, // telephone message
-  "056": 13, // excerpt from a meeting
+  "056": 1, // announcement
   "057": 13, // excerpt from a meeting
   "058": 27, // excerpt from a meeting and event schedule
   "059": 25, // talk and graph

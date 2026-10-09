@@ -187,3 +187,209 @@ body {
     animation: none;
   }
 }
+
+/* ===================================================================== */
+/* ITC TOEIC CBT look (colours sampled from the program's screenshots)    */
+/* ===================================================================== */
+
+.cbt {
+  --cbt-blue: #0000b4;
+  --cbt-cyan: #00ffff;
+  --cbt-accent: #005fb8;
+  font-family: Arial, var(--font-arimo), Helvetica, sans-serif;
+  color: #000;
+  background: #fff;
+}
+
+.cbt-btn {
+  font-family: Arial, var(--font-arimo), Helvetica, sans-serif;
+  font-size: 16px;
+  height: 34px;
+  min-width: 94px;
+  padding: 0 16px;
+  color: #000;
+  background: #fdfdfd;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+  cursor: default;
+}
+.cbt-btn:hover:not(:disabled) {
+  background: #f0f6fc;
+  border-color: #b9d4ee;
+}
+.cbt-btn:active:not(:disabled) {
+  background: #cce4f7;
+}
+.cbt-btn:disabled {
+  color: #a3a3a3;
+  background: #f5f5f5;
+  border-color: #e1e1e1;
+}
+.cbt-btn.is-default,
+.cbt-btn:focus-visible {
+  background: #e0eef9;
+  border: 1px solid var(--cbt-accent);
+  outline: 1px dotted #000;
+  outline-offset: -4px;
+}
+.cbt-btn.is-review {
+  background: #fed1a4;
+  border-color: #fed1a4;
+  font-weight: 700;
+}
+.cbt-btn.is-small {
+  height: 26px;
+  min-width: 76px;
+  font-size: 13px;
+}
+
+.cbt-input {
+  font-family: inherit;
+  font-size: 16px;
+  height: 26px;
+  padding: 0 5px;
+  border: 1px solid #7a7a7a;
+  background: #fff;
+  color: #000;
+  outline: none;
+}
+.cbt-input:focus {
+  border-color: var(--cbt-accent);
+}
+.cbt-input[readonly],
+.cbt-input:disabled {
+  background: #f0f0f0;
+  color: #6d6d6d;
+  border-color: #b1ceed;
+}
+select.cbt-input {
+  padding: 0 2px;
+}
+
+.cbt input[type="radio"],
+.cbt input[type="checkbox"] {
+  accent-color: var(--cbt-accent);
+  width: 13px;
+  height: 13px;
+  margin: 0;
+}
+
+.cbt-dialog {
+  background: #fff;
+  border: 1px solid #a0a0a0;
+  box-shadow: 20px 20px 0 #f0f0f0;
+}
+.cbt-dialog-title {
+  background: var(--cbt-blue);
+  color: #fff;
+  font-weight: 700;
+  font-size: 20px;
+  line-height: 32px;
+  padding: 0 10px;
+}
+
+.cbt-scrollbox {
+  border: 2px inset #e3e3e3;
+  overflow-y: scroll;
+  background: #fff;
+}
+
+/* Windows 11 message box */
+.win-msg {
+  font-family: "Segoe UI", system-ui, Arial, sans-serif;
+  background: #fff;
+  border: 1px solid #c8c8c8;
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+  min-width: 260px;
+  max-width: 460px;
+  font-size: 12px;
+  color: #000;
+}
+.win-msg-title {
+  background: #f7f0f9;
+  padding: 7px 10px;
+  font-size: 12px;
+}
+.win-msg-buttons {
+  background: #f0f0f0;
+  padding: 10px 14px;
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.win-msg-buttons button {
+  font-family: inherit;
+  font-size: 12px;
+  min-width: 72px;
+  height: 22px;
+  background: #fdfdfd;
+  border: 1px solid #d0d0d0;
+  border-radius: 4px;
+}
+.win-msg-buttons button.is-default {
+  border-color: var(--cbt-accent, #005fb8);
+  box-shadow: inset 0 0 0 1px var(--cbt-accent, #005fb8);
+}
+
+/* Text drawn in CBT text boxes (RTF memo look) */
+.cbt-rtf {
+  font-family: Arial, var(--font-arimo), Helvetica, sans-serif;
+  font-size: 13.33px;
+  line-height: 1.22;
+  color: #000;
+}
+.cbt-rtf p {
+  margin: 0 0 0.6em;
+}
+.cbt-rtf p.sig {
+  margin-bottom: 0;
+}
+.cbt-rtf .title {
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 0.6em;
+}
+.cbt-rtf .title span {
+  font-weight: 400;
+  font-style: italic;
+}
+.cbt-rtf ul {
+  list-style: disc;
+  padding-left: 1.3em;
+  margin: 0 0 0.6em;
+}
+.cbt-rtf li {
+  margin-bottom: 0.25em;
+}
+.cbt-rtf .pos {
+  white-space: nowrap;
+}
+.cbt-rtf table {
+  border-collapse: collapse;
+  margin: 0.2em 0 0.7em;
+  width: 100%;
+}
+.cbt-rtf th,
+.cbt-rtf td {
+  border: 1px solid #555;
+  padding: 1px 4px;
+  text-align: left;
+}
+.cbt-rtf .cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2em;
+}
+.cbt-rtf .lines {
+  white-space: nowrap;
+}
+
+.cbt-thin-scroll {
+  scrollbar-width: thin;
+}
+
+.cbt-volume input[type="range"] {
+  accent-color: var(--cbt-accent);
+}

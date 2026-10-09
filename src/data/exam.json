@@ -683,7 +683,7 @@
    "audio": "audio/listening_049_snd3.mp3",
    "introAudio": [
     "audio_pool/pool_8_013.mp3",
-    "audio_pool/pool_5_019.mp3"
+    "audio_pool/pool_5_023.mp3"
    ]
   },
   {
@@ -796,7 +796,7 @@
    "audio": "audio/listening_056_snd3.mp3",
    "introAudio": [
     "audio_pool/pool_9_006.mp3",
-    "audio_pool/pool_5_013.mp3"
+    "audio_pool/pool_5_001.mp3"
    ]
   },
   {
@@ -4597,7 +4597,6 @@
   "audio_pool/pool_5_009.mp3": 3.55,
   "audio_pool/pool_5_013.mp3": 2.66,
   "audio_pool/pool_5_014.mp3": 2.19,
-  "audio_pool/pool_5_019.mp3": 2.95,
   "audio_pool/pool_5_023.mp3": 2.95,
   "audio_pool/pool_5_024.mp3": 2.12,
   "audio_pool/pool_5_025.mp3": 2.32,

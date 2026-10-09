@@ -1,8 +1,5 @@
-import type { Metadata } from "next";
-import { ExamView } from "@/components/ClientViews";
-
-export const metadata: Metadata = { title: "Simulasi Ujian" };
+import { redirect } from "next/navigation";
 
 export default function SimulasiPage() {
-  return <ExamView mode="simulasi" />;
+  redirect("/");
 }

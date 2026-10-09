@@ -18,6 +18,8 @@ export interface DataExtra {
   /** The simulation's copy of that file, if it ships one. */
   src?: string | null;
   bytes?: number;
+  /** Candidate photo: never shown. */
+  hidden?: boolean;
 }
 
 export interface DataRow {
@@ -38,7 +40,6 @@ export interface DataTable {
 
 export interface DataIndex {
   summary: { tables: number; records: number; texts: number; audio: number; images: number; files_shipped: number };
-  excluded: { name: string; label: string; rows: number }[];
   tables: DataTable[];
 }
 

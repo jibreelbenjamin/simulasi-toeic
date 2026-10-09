@@ -117,7 +117,7 @@ export default function Home() {
           <span className="min-w-0 flex-1">
             <span className="block font-semibold">Pusat Data</span>
             <span className="block text-sm text-muted">
-              Inspeksi seluruh tabel data soal: layar, soal, audio, gambar, dan variasi urutan, record per record.
+              Transparansi hasil analisis inspeksi program CBT TOEIC, record per record.
             </span>
           </span>
           <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5" />

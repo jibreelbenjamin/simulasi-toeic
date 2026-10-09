@@ -22,8 +22,8 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
   tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio.
 - **Pusat Data** (`/data`) — inspeksi seluruh tabel data soal program CBT, record per record: kode
   terenkode ditampilkan terdekode, audio dan gambar bisa diputar/dilihat, teks yang rusak di sumber disertai
-  teks rekonstruksi, kunci rekonstruksi diberi tanda, unduh CSV per tabel. Tabel berisi data pribadi peserta
-  tidak ikut ditampilkan.
+  teks rekonstruksi, kunci rekonstruksi diberi tanda, unduh CSV per tabel. Kolom identitas peserta
+  disamarkan bila terisi.
 - **Riwayat** (`/riwayat`) — Score Report (estimasi Listening/Reading/Total), rincian per Part,
   Answer Sheet, dan layar review per soal (kunci, audio, transkrip).
 - Progres tersimpan otomatis di `localStorage`.

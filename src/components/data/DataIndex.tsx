@@ -7,7 +7,6 @@ import {
   Database,
   Download,
   Image as ImageIcon,
-  Lock,
   Music,
   Search,
   X,
@@ -39,17 +38,15 @@ function DataIndexContent() {
   if (!data) {
     return <p className="mt-8 rounded-xl border border-line bg-surface p-5 text-sm text-muted">Data tidak dapat dimuat. Muat ulang halaman ini.</p>;
   }
-  return <Explorer tables={data.tables} summary={data.summary} excluded={data.excluded} />;
+  return <Explorer tables={data.tables} summary={data.summary} />;
 }
 
 function Explorer({
   tables,
   summary,
-  excluded,
 }: {
   tables: DataTable[];
   summary: NonNullable<Awaited<ReturnType<typeof loadDataIndex>>>["summary"];
-  excluded: { name: string; label: string; rows: number }[];
 }) {
   const [name, setName] = useState(() => {
     const hash = decodeURIComponent(window.location.hash.slice(1));
@@ -109,20 +106,6 @@ function Explorer({
           </div>
         ))}
       </dl>
-
-      <div className="mt-4 flex gap-3 rounded-xl border border-line bg-surface-2 p-4 text-sm">
-        <Lock className="mt-0.5 h-4 w-4 shrink-0 text-muted" />
-        <p className="text-muted">
-          <b className="text-ink">{excluded.length} tabel tidak ditampilkan</b> karena berisi data pribadi peserta:{" "}
-          {excluded.map((e, i) => (
-            <span key={e.name}>
-              {i > 0 && "; "}
-              <span className="font-mono text-ink">{e.name}</span> ({fmt(e.rows)} record), {e.label.charAt(0).toLowerCase() + e.label.slice(1)}
-            </span>
-          ))}
-          .
-        </p>
-      </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="lg:sticky lg:top-4 lg:self-start">
@@ -399,6 +382,7 @@ function RecordDialog({
 function Value({ value, extra }: { value: string; extra?: NonNullable<DataRow["x"]>[string] }) {
   if (extra?.file) {
     const size = extra.bytes ? ` · ${fmt(Math.round(extra.bytes / 1024))} KB` : "";
+    if (extra.hidden) return <p className="text-muted">Foto peserta tidak ditampilkan.</p>;
     if (!extra.src) {
       return <p className="text-muted">{extra.file === "audio" ? "Audio" : "Gambar"} tersimpan di sumber{size}; berkasnya tidak disertakan di simulasi.</p>;
     }

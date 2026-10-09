@@ -21,9 +21,8 @@ export default function DataPage() {
         </Link>
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Pusat Data</h1>
         <p className="mt-3 max-w-3xl text-base leading-relaxed text-muted">
-          Semua tabel data soal dari program CBT, ditampilkan record per record untuk inspeksi. Kode yang tersimpan
-          terenkode ditampilkan dalam bentuk terdekode. Teks yang rusak di sumber disertai teks rekonstruksi yang
-          dipakai simulasi, dan kunci jawaban hasil rekonstruksi diberi tanda.
+          Transparansi hasil analisis inspeksi program CBT TOEIC: seluruh tabel datanya ditampilkan record per record.
+          Kode terenkode ditampilkan terdekode, sedangkan teks dan kunci hasil rekonstruksi diberi tanda.
         </p>
         <DataIndexView />
       </main>

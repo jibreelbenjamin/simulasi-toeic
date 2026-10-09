@@ -3,10 +3,9 @@
 Usage: python3 -I scripts/build-data-index.py <record index .html> [project root]
 
 The input is the exported index of every record in the CBT's data tables (one JSON blob in a
-<script id="database"> tag). This script keeps the test-content tables, drops the tables
-holding candidates' personal data, shows stored codes decoded, maps audio and pictures to the
-files the simulation ships, and adds the reconstructed text the simulation uses where the
-stored text only decodes partially.
+<script id="database"> tag). This script shows stored codes decoded, maps audio and pictures
+to the files the simulation ships, adds the reconstructed text the simulation uses where the
+stored text only decodes partially, and masks candidates' identity fields should any be filled.
 """
 
 from __future__ import annotations
@@ -15,6 +14,7 @@ import html as htmllib
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 src_html = Path(sys.argv[1])
@@ -26,13 +26,14 @@ if not match:
     raise SystemExit("no database script in the input")
 source = json.loads(match.group(1))["tables"]
 
-# Candidates' personal data and test sessions: never published.
-EXCLUDED = {
-    "TESTTAKERS": "Identitas peserta (nama, NIK/paspor, tanggal lahir, email, no. HP, foto)",
-    "ACCESSCD": "Kode akses dan sesi peserta (alamat IP/MAC, nama komputer, pengguna)",
-    "ANSWERS": "Jawaban peserta yang terhubung ke kode akses",
-    "REGISTER": "Formulir registrasi peserta",
-}
+# Candidates' identity fields. They are empty in the inspected copy; if a later copy fills
+# them, only a masked form is published.
+IDENTITY = {"REFNO", "REGNM", "IDNO", "DOB", "EMAIL", "HPNO", "IPNO", "MACNO", "CMPNM", "USERNM", "USRSID"}
+IDENTITY_FILES = {"MYPICTURE", "MYPICTID0", "MYPICTID1"}
+
+
+def mask(v: str) -> str:
+    return v[:1] + "\u2022" * min(8, max(3, len(v) - 1)) if v else v
 
 TABLES = {
     "MSTQUEST": ("Layar tes", "115 layar berurutan: petunjuk, soal, dan penutup, beserta judul, timer, dan tata letaknya."),
@@ -57,6 +58,10 @@ TABLES = {
     "VMACHINE": ("Mesin virtual", "Daftar mesin virtual yang diblokir."),
     "MYREVIEW": ("Templat review", "Templat ringkasan review jawaban."),
     "TBLFILES": ("Berkas pendukung", "Berkas pendukung program."),
+    "ACCESSCD": ("Kode akses", "254 kode akses (Authorization Key) dan status sesinya; kolom waktu, IP/MAC, dan pengguna kosong."),
+    "TESTTAKERS": ("Peserta", "Slot peserta per kode akses; kolom identitas (nama, NIK, tanggal lahir, email, no. HP, foto) kosong."),
+    "ANSWERS": ("Jawaban tersimpan", "Jawaban yang tersimpan di program (3 record uji)."),
+    "REGISTER": ("Registrasi", "Formulir registrasi peserta; tidak ada isinya."),
 }
 
 LABELS = {
@@ -85,6 +90,14 @@ LABELS = {
     **{f"SND{i}": f"Audio {i}" for i in range(1, 6)}, **{f"JEDAH{i}": f"Jeda {i} (detik)" for i in range(1, 6)},
     "SND1A": "Audio 1", "SND2A": "Audio 2", "JEDAH1A": "Jeda 1 (detik)", "JEDAH2A": "Jeda 2 (detik)",
     "KUNCI_REKONSTRUKSI": "Kunci (rekonstruksi)", "TEKS_REKONSTRUKSI": "Teks (rekonstruksi)",
+    "AUTHORIZE": "Kode akses (terenkode)", "REFNO": "Nomor referensi", "REGNM": "Nama", "IDNO": "NIK/paspor",
+    "DOB": "Tanggal lahir", "SEXMF": "Jenis kelamin", "COUNTCD": "Kode negara", "LANGCODE": "Kode bahasa",
+    "QUESTIONER": "Jawaban kuesioner", "DOQUESTION": "Kuesioner diisi", "EMAIL": "Email", "HPNO": "No. HP",
+    "MYPICTURE": "Foto peserta", "MYPICTID0": "Foto identitas 1", "MYPICTID1": "Foto identitas 2",
+    "DLOAD": "Diunduh", "STIME": "Jam mulai", "ETIME": "Jam selesai", "ISUSED": "Sudah dipakai",
+    "CONFIRM": "Terkonfirmasi", "FINISH": "Selesai", "IPNO": "Alamat IP", "MACNO": "Alamat MAC",
+    "CMPNM": "Nama komputer", "USERNM": "Pengguna", "NOTES": "Catatan", "REVIEWST": "Status review",
+    "RELOGIN": "Jumlah login ulang", "ANSWERUSER": "Jawaban peserta", "ANSWTIME": "Waktu menjawab",
 }
 
 # ---- simulation data used for asset mapping and reconstruction ---------------------------
@@ -170,8 +183,6 @@ def file_for(table: str, field: str, row: dict, values: dict) -> str | None:
 tables = []
 summary = {"tables": 0, "records": 0, "texts": 0, "audio": 0, "images": 0, "files_shipped": 0}
 for name, t in source.items():
-    if name in EXCLUDED:
-        continue
     label, desc = TABLES.get(name, (name, ""))
     fields = [f for f in t["fields"] if not f["name"].startswith("_")]
     memo_kinds: dict[str, set] = {}
@@ -219,11 +230,21 @@ for name, t in source.items():
                 values[k] = ""
             elif f["type"] == "L":
                 values[k] = {"T": "Ya", "F": "Tidak"}.get(str(v), "")
+            elif f["type"] == "T" and isinstance(v, list):
+                values[k] = ""
+                if len(v) == 2 and v[0]:
+                    day = date.fromordinal(v[0] - 1721425)
+                    secs = int(v[1]) // 1000
+                    values[k] = f"{day.isoformat()} {secs // 3600:02d}:{secs // 60 % 60:02d}:{secs % 60:02d}"
             else:
                 values[k] = str(v if v is not None else "").strip()
             if decoded and decoded != v:
                 values[k] = decoded
                 extra.setdefault(k, {})["stored"] = v
+            if k in IDENTITY:
+                values[k] = mask(values[k])
+            if k in IDENTITY_FILES and k in extra:
+                extra[k] = {"file": extra[k]["file"], "src": None, "hidden": True}
         for k, x in extra.items():
             if "file" not in x:
                 continue
@@ -254,12 +275,9 @@ for name, t in source.items():
 
 ORDER = list(TABLES)
 tables.sort(key=lambda t: ORDER.index(t["name"]) if t["name"] in ORDER else len(ORDER))
-excluded = [
-    {"name": n, "label": reason, "rows": len(source[n]["rows"])} for n, reason in EXCLUDED.items() if n in source
-]
 
 out.parent.mkdir(parents=True, exist_ok=True)
-out.write_text(json.dumps({"summary": summary, "excluded": excluded, "tables": tables}, ensure_ascii=False, separators=(",", ":")))
+out.write_text(json.dumps({"summary": summary, "tables": tables}, ensure_ascii=False, separators=(",", ":")))
 print(out, f"{out.stat().st_size / 1024:.0f} KB", json.dumps(summary))
 missing = [(t["name"], r["n"], k) for t in tables for r in t["rows"] for k, x in r.get("x", {}).items() if "file" in x and not x["src"]]
 print("files without a shipped copy:", len(missing), sorted({(a, c) for a, _, c in missing}))

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { CbtButton } from "./Controls";
+import { CbtButton, useWindowsModal } from "./Controls";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -69,14 +69,16 @@ export function ReviewOptions({
   const [item, setItem] = useState<number | null>(null);
   const cur = cats[cat];
 
+  const modal = useWindowsModal("background");
   const select = () => {
-    if (cat === 3) return onSelect({ kind: "end" });
-    if (item !== null) onSelect({ kind: "question", display: item });
+    const target: ReviewTarget | null =
+      cat === 3 ? { kind: "end" } : item !== null ? { kind: "question", display: item } : null;
+    if (target) modal.close(() => onSelect(target));
   };
 
   return (
-    <div className="fixed inset-0 z-40 flex items-center justify-center">
-      <div className="w-[665px] bg-[#c0c0c0] text-[15px]" role="dialog" aria-label="Review Options">
+    <div className="fixed inset-0 z-40 flex items-center justify-center" onMouseDown={modal.onBackdropMouseDown}>
+      <div className={`w-[665px] bg-[#c0c0c0] text-[15px] ${modal.popClass}`} role="dialog" aria-label="Review Options">
         <div className="cbt-dialog-title">Review Options</div>
         <div className="relative h-[268px]">
           <table className="absolute left-[40px] top-[36px] w-[186px] border border-[#a0a0a0] bg-white">
@@ -107,7 +109,7 @@ export function ReviewOptions({
                 role="option"
                 aria-selected={item === n}
                 onClick={() => setItem(n)}
-                onDoubleClick={() => onSelect({ kind: "question", display: n })}
+                onDoubleClick={() => modal.close(() => onSelect({ kind: "question", display: n }))}
                 className={`px-1 leading-[20px] ${item === n ? "bg-[#0078d7] text-white" : ""}`}
               >
                 Number {n}
@@ -115,7 +117,7 @@ export function ReviewOptions({
             ))}
           </ul>
           <CbtButton label="Select" small variant="default" className="absolute left-[531px] top-[66px] w-[75px] !h-[22px]" onClick={select} />
-          <CbtButton label="Cancel" accel="C" small className="absolute left-[531px] top-[106px] w-[75px] !h-[22px]" onClick={onCancel} />
+          <CbtButton label="Cancel" accel="C" small className="absolute left-[531px] top-[106px] w-[75px] !h-[22px]" onClick={() => modal.close(onCancel)} />
         </div>
       </div>
     </div>

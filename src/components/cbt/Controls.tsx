@@ -1,6 +1,50 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { unlockAudio } from "@/lib/audio";
+import { playSystemSound, type SystemSound } from "@/lib/sfx";
+
+const CLOSE_MS = 120;
+const FLASH_MS = 600;
+
+/**
+ * Behaviour of a modal window on Windows: it pops in with a system sound, fades out when a
+ * button closes it, and a click outside it dings and makes it flash.
+ */
+export function useWindowsModal(sound: SystemSound) {
+  const [closing, setClosing] = useState(false);
+  const [flashing, setFlashing] = useState(false);
+  const timers = useRef<number[]>([]);
+  const played = useRef(false);
+
+  useEffect(() => {
+    // Once per pop-up, also under Strict Mode's double effects.
+    if (!played.current) playSystemSound(sound);
+    played.current = true;
+  }, [sound]);
+  useEffect(() => {
+    const list = timers.current;
+    return () => list.forEach((t) => window.clearTimeout(t));
+  }, []);
+
+  /** Run `action` (which closes the pop-up) after the close animation. */
+  const close = (action: () => void) => {
+    if (closing) return;
+    unlockAudio(); // keep audio playable for actions that start it after the delay
+    setClosing(true);
+    timers.current.push(window.setTimeout(action, CLOSE_MS));
+  };
+
+  const onBackdropMouseDown = (e: React.MouseEvent) => {
+    if (e.target !== e.currentTarget || flashing || closing) return;
+    playSystemSound("ding");
+    setFlashing(true);
+    timers.current.push(window.setTimeout(() => setFlashing(false), FLASH_MS));
+  };
+
+  const popClass = `win-pop${closing ? " is-closing" : ""}${flashing ? " is-flashing" : ""}`;
+  return { close, closing, onBackdropMouseDown, popClass };
+}
 
 /** Windows button; `accel` underlines the access-key letter like "&Next" in FoxPro. */
 export function CbtButton({
@@ -81,12 +125,18 @@ export function MessageBox({
   buttons: MsgButton[];
 }) {
   const first = useRef<HTMLButtonElement>(null);
+  const modal = useWindowsModal(icon === "warning" ? "exclamation" : "background");
   useEffect(() => {
     first.current?.focus();
   }, []);
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center" role="alertdialog" aria-label={title}>
-      <div className="win-msg">
+    <div
+      className="fixed inset-0 z-50 flex items-center justify-center"
+      role="alertdialog"
+      aria-label={title}
+      onMouseDown={modal.onBackdropMouseDown}
+    >
+      <div className={`win-msg ${modal.popClass}`}>
         <div className="win-msg-title flex items-center justify-between">
           <span>{title}</span>
           <span className="text-[14px] text-[#666]" aria-hidden>
@@ -117,7 +167,7 @@ export function MessageBox({
               ref={b.isDefault || (i === 0 && !buttons.some((x) => x.isDefault)) ? first : undefined}
               type="button"
               className={b.isDefault ? "is-default" : ""}
-              onClick={b.onClick}
+              onClick={() => modal.close(b.onClick)}
             >
               {b.label}
             </button>

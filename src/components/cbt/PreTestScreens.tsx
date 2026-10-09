@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRolling } from "@/hooks/useRolling";
 import { CBT } from "@/lib/cbt";
 import { MONTHS, MONTHS_LONG, type Identity } from "@/lib/cbt-session";
-import { randomSecretCode } from "@/lib/credentials";
+import { randomIdNo, randomSecretCode } from "@/lib/credentials";
 import { AGREEMENT, INTRO_FEATURES, INTRO_HTML, REGULATION_HTML } from "@/data/cbt-texts";
 import { CbtButton, CbtDialog, MessageBox, RollingBox } from "./Controls";
 
@@ -61,24 +61,27 @@ export function IdentityScreen({
   onCancel: () => void;
 }) {
   const [f, setF] = useState<Identity>(
-    initial ?? {
-      name: "",
-      idNo: "",
-      dobDay: "01",
-      dobMonth: "Jan",
-      dobYear: "2005",
-      sex: "",
-      phone: "",
-      email: "",
-      countryCode: "265",
-      languageCode: "328",
-      group: "",
-      custom1: "",
-      custom2: "",
-      custom3: "",
-    },
+    () =>
+      initial ?? {
+        name: "",
+        idNo: randomIdNo(),
+        dobDay: "01",
+        dobMonth: "Jan",
+        dobYear: "2005",
+        sex: "",
+        phone: "",
+        email: "",
+        countryCode: "265",
+        languageCode: "328",
+        group: "",
+        custom1: "",
+        custom2: "",
+        custom3: "",
+      },
   );
-  // Filled in for the candidate, as the supervisor would.
+  // ID/Passport No. and the supervisor's Secret Code are filled in for the candidate.
+  const [startIdNo] = useState(f.idNo);
+  const idRoll = useRolling(startIdNo, { delay: 150 });
   const [secretCode] = useState(randomSecretCode);
   const secret = useRolling(secretCode, { delay: 300 });
   const [msg, setMsg] = useState<null | "missing" | "confirm">(null);
@@ -108,7 +111,11 @@ export function IdentityScreen({
           <span className={`${row} left-[24px] top-[22px]`}>Name</span>
           <input value={f.name} maxLength={40} onChange={(e) => set("name", e.target.value.toUpperCase())} className="cbt-input absolute left-[142px] top-[20px] w-[288px]" />
           <span className={`${row} left-[24px] top-[57px]`}>ID/Passport No.</span>
-          <input value={f.idNo} maxLength={20} onChange={(e) => set("idNo", e.target.value)} className="cbt-input absolute left-[142px] top-[56px] w-[288px]" />
+          {idRoll.done ? (
+            <input value={f.idNo} maxLength={20} onChange={(e) => set("idNo", e.target.value)} className="cbt-input absolute left-[142px] top-[56px] w-[288px]" />
+          ) : (
+            <RollingBox {...idRoll} length={startIdNo.length} className="absolute left-[142px] top-[56px] w-[288px]" />
+          )}
           <span className={`${row} left-[24px] top-[92px]`}>Date of Birth</span>
           <select value={f.dobDay} onChange={(e) => set("dobDay", e.target.value)} className="cbt-input absolute left-[142px] top-[92px] w-[50px]">
             {days.map((d) => (
@@ -190,7 +197,7 @@ export function IdentityScreen({
         <CbtButton
           label="Confirm"
           small
-          disabled={!secret.done}
+          disabled={!secret.done || !idRoll.done}
           className="absolute left-[681px] top-[349px] w-[94px]"
           onClick={confirm}
         />

@@ -431,7 +431,9 @@ export default function ExamApp({ mode }: { mode: Mode }) {
           ) : autoAdvance ? (
             <p className="flex items-center gap-2 text-sm text-muted">
               <span className="pulse-dot inline-block h-2 w-2 rounded-full bg-accent" />
-              Listening berjalan otomatis — jawab sebelum audio berpindah ke soal berikutnya.
+              {step.kind === "group"
+                ? "Audio berjalan otomatis — jawab sebelum audio berpindah ke soal berikutnya."
+                : "Petunjuk dibacakan — layar berikutnya muncul otomatis setelah audio selesai."}
             </p>
           ) : (
             <>

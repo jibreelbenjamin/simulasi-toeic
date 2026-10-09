@@ -10,6 +10,7 @@
     "data": "node scripts/build-exam-data.mjs"
   },
   "dependencies": {
+    "@vercel/analytics": "^2.0.1",
     "lucide-react": "^1.53.0",
     "next": "16.4.0",
     "react": "19.3.0",

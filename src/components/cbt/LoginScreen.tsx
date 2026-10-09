@@ -1,8 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { startTransition, useState } from "react";
+import { Fragment, startTransition, useState } from "react";
 import { useRolling } from "@/hooks/useRolling";
 import { loadCbtSession } from "@/lib/cbt-session";
 import { randomAdminNo, randomAuthKey } from "@/lib/credentials";
@@ -103,28 +102,26 @@ export function LoginScreen({
                 className="absolute left-[70px] top-[48px] w-[221px]"
               />
             )}
-            <label className="absolute left-[72px] top-[90px]" htmlFor="authkey">
-              Authorization Key
-            </label>
-            {!auth.done ? (
-              <RollingBox {...auth} length={creds.authKey.length} readOnly={tab === "service"} className={keyBox} />
-            ) : tab === "login" ? (
-              <input
-                id="authkey"
-                autoFocus
-                inputMode="numeric"
-                maxLength={10}
-                autoComplete="off"
-                value={key}
-                onChange={(e) => setKey(e.target.value.replace(/\D/g, ""))}
-                onKeyDown={(e) => e.key === "Enter" && enter()}
-                className={`cbt-input ${keyBox}`}
-              />
-            ) : (
-              <input id="authkey" readOnly value={key} className={`cbt-input ${keyBox}`} />
-            )}
             {tab === "login" ? (
-              <>
+              <Fragment key="login">
+                <label className="absolute left-[72px] top-[90px]" htmlFor="authkey">
+                  Authorization Key
+                </label>
+                {auth.done ? (
+                  <input
+                    id="authkey"
+                    autoFocus
+                    inputMode="numeric"
+                    maxLength={10}
+                    autoComplete="off"
+                    value={key}
+                    onChange={(e) => setKey(e.target.value.replace(/\D/g, ""))}
+                    onKeyDown={(e) => e.key === "Enter" && enter()}
+                    className={`cbt-input ${keyBox}`}
+                  />
+                ) : (
+                  <RollingBox {...auth} length={creds.authKey.length} className={keyBox} />
+                )}
                 <CbtButton label="Enter" small disabled={!ready} className="absolute left-[334px] top-[66px] w-[99px]" onClick={enter} />
                 <CbtButton
                   label="Cancel"
@@ -137,16 +134,17 @@ export function LoginScreen({
                     })
                   }
                 />
-              </>
+              </Fragment>
             ) : (
-              <>
-                <Link href="/riwayat" className="cbt-btn is-small absolute left-[334px] top-[66px] inline-flex w-[99px] items-center justify-center">
-                  Riwayat
-                </Link>
-                <Link href="/latihan" className="cbt-btn is-small absolute left-[334px] top-[107px] inline-flex w-[99px] items-center justify-center">
-                  Latihan
-                </Link>
-              </>
+              // Service menu of the test administrator: not available to candidates.
+              <Fragment key="service">
+                <label className="absolute left-[72px] top-[90px]" htmlFor="service">
+                  Service Password
+                </label>
+                <input id="service" type="password" disabled className={`cbt-input ${keyBox}`} />
+                <CbtButton label="Enter" small disabled className="absolute left-[334px] top-[66px] w-[99px]" />
+                <CbtButton label="Cancel" small className="absolute left-[334px] top-[107px] w-[99px]" onClick={() => setTab("login")} />
+              </Fragment>
             )}
             <span className="absolute bottom-[4px] left-[5px] text-[11px] text-[#1f3864]">PT. INTERNATIONAL TEST CENTER INDO</span>
             <span className="absolute bottom-[4px] right-[6px] text-[11px] text-[#1f3864]">Ver. CBTHB 1.2</span>

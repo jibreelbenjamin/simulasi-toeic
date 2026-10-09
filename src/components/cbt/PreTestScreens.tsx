@@ -1,10 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import { useRolling } from "@/hooks/useRolling";
 import { CBT } from "@/lib/cbt";
 import { MONTHS, MONTHS_LONG, type Identity } from "@/lib/cbt-session";
+import { randomSecretCode } from "@/lib/credentials";
 import { AGREEMENT, INTRO_FEATURES, INTRO_HTML, REGULATION_HTML } from "@/data/cbt-texts";
-import { CbtButton, CbtDialog, MessageBox } from "./Controls";
+import { CbtButton, CbtDialog, MessageBox, RollingBox } from "./Controls";
 
 /* eslint-disable @next/next/no-img-element */
 
@@ -76,7 +78,9 @@ export function IdentityScreen({
       custom3: "",
     },
   );
-  const [secret, setSecret] = useState("");
+  // Filled in for the candidate, as the supervisor would.
+  const [secretCode] = useState(randomSecretCode);
+  const secret = useRolling(secretCode, { delay: 300 });
   const [msg, setMsg] = useState<null | "missing" | "confirm">(null);
   const set = <K extends keyof Identity>(k: K, v: Identity[K]) => setF((x) => ({ ...x, [k]: v }));
 
@@ -178,8 +182,18 @@ export function IdentityScreen({
         </div>
 
         <span className={`${row} left-[24px] top-[352px]`}>Secret Code (Supervisor)</span>
-        <input type="password" value={secret} onChange={(e) => setSecret(e.target.value)} className="cbt-input absolute left-[219px] top-[349px] w-[204px]" />
-        <CbtButton label="Confirm" small className="absolute left-[681px] top-[349px] w-[94px]" onClick={confirm} />
+        {secret.done ? (
+          <input readOnly value={secretCode} className="cbt-input absolute left-[219px] top-[349px] w-[204px]" />
+        ) : (
+          <RollingBox {...secret} length={secretCode.length} readOnly className="absolute left-[219px] top-[349px] w-[204px]" />
+        )}
+        <CbtButton
+          label="Confirm"
+          small
+          disabled={!secret.done}
+          className="absolute left-[681px] top-[349px] w-[94px]"
+          onClick={confirm}
+        />
         <CbtButton label="Cancel" small className="absolute left-[798px] top-[349px] w-[94px]" onClick={onCancel} />
       </div>
       {msg === "missing" && (

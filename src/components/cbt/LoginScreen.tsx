@@ -5,7 +5,7 @@ import { Fragment, startTransition, useState } from "react";
 import { useRolling } from "@/hooks/useRolling";
 import { loadCbtSession } from "@/lib/cbt-session";
 import { randomAdminNo, randomAuthKey } from "@/lib/credentials";
-import { CbtButton, MessageBox } from "./Controls";
+import { CbtButton, MessageBox, RollingBox } from "./Controls";
 import { Shell } from "./Shell";
 
 /* eslint-disable @next/next/no-img-element */
@@ -15,25 +15,6 @@ function initialCredentials() {
   const saved = loadCbtSession();
   if (saved) return { authKey: saved.authKey, adminNo: saved.adminNo ?? randomAdminNo() };
   return { authKey: randomAuthKey(), adminNo: randomAdminNo() };
-}
-
-/** A .cbt-input box whose characters spin before they lock in. */
-function RollingBox({ shown, settled, length, readOnly, className }: {
-  shown: string;
-  settled: number;
-  length: number;
-  readOnly?: boolean;
-  className: string;
-}) {
-  return (
-    <div className={`cbt-input flex items-center ${readOnly ? "is-readonly" : ""} ${className}`} aria-busy="true">
-      {Array.from({ length }, (_, i) => (
-        <span key={`${i}-${i < settled}`} aria-hidden className={i < settled ? "cbt-settle-char" : "cbt-roll-char"}>
-          {shown[i] ?? "0"}
-        </span>
-      ))}
-    </div>
-  );
 }
 
 /** ITC login dialog: Admin No. + Authorization Key, both filled in automatically. */

@@ -127,3 +127,22 @@ export function MessageBox({
     </div>
   );
 }
+
+/** A .cbt-input box whose characters spin before they lock in. */
+export function RollingBox({ shown, settled, length, readOnly, className }: {
+  shown: string;
+  settled: number;
+  length: number;
+  readOnly?: boolean;
+  className: string;
+}) {
+  return (
+    <div className={`cbt-input flex items-center ${readOnly ? "is-readonly" : ""} ${className}`} aria-busy="true">
+      {Array.from({ length }, (_, i) => (
+        <span key={`${i}-${i < settled}`} aria-hidden className={i < settled ? "cbt-settle-char" : "cbt-roll-char"}>
+          {shown[i] ?? "0"}
+        </span>
+      ))}
+    </div>
+  );
+}

@@ -10,5 +10,8 @@ export const randomAuthKey = () => Array.from({ length: 10 }, digit).join("");
 /** Admin No. in the program's format: a letter and five digits, e.g. B02276. */
 export const randomAdminNo = () => letter() + Array.from({ length: 5 }, digit).join("");
 
+/** 6-digit Secret Code the supervisor enters on the Test Taker Identity form. */
+export const randomSecretCode = () => Array.from({ length: 6 }, digit).join("");
+
 /** A random character of the same kind (digit or letter), for the rolling animation. */
 export const randomLike = (c: string) => (/\d/.test(c) ? digit() : letter());

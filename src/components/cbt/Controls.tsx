@@ -46,7 +46,7 @@ export function useWindowsModal() {
   return { close, closing, onBackdropMouseDown, popClass };
 }
 
-/** Windows button; `accel` underlines the access-key letter like "&Next" in FoxPro. */
+/** Windows button; `accel` underlines the access-key letter like "&Next" in Windows forms. */
 export function CbtButton({
   label,
   accel,

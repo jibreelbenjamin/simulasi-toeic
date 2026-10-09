@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpenCheck,
   Clock,
+  Database,
   Headphones,
   KeyRound,
   ListChecks,
@@ -105,6 +106,22 @@ export default function Home() {
           * Simulasi asli memakai layar 1024 piksel seperti program aslinya, jadi paling pas di desktop/laptop dengan
           headphone atau speaker.
         </p>
+
+        <Link
+          href="/data"
+          className="group mt-8 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:border-line-strong hover:shadow-md"
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <Database className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-semibold">Pusat Data</span>
+            <span className="block text-sm text-muted">
+              Inspeksi seluruh tabel data soal: layar, soal, audio, gambar, dan variasi urutan, record per record.
+            </span>
+          </span>
+          <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5" />
+        </Link>
 
         <HistoryView />
       </main>

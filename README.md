@@ -6,7 +6,7 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
 ## Fitur
 
 - **Onboarding** (`/`) — pilih Simulasi Asli atau Mode Latihan (simulasi disarankan di desktop).
-- **Simulasi Asli** (`/simulasi`) — tiruan program ITC "TOEIC CBT" (Visual FoxPro), logika dan tampilannya
+- **Simulasi Asli** (`/simulasi`) — tiruan program ITC "TOEIC CBT", logika dan tampilannya
   diambil dari tabel `iDTebooks` program aslinya:
   - Alur: Login (Admin No. dan Authorization Key 10 digit diisi acak otomatis) → Regulation → Test Taker Identity →
     Questionnaire (14 soal, dengan aturan lompat) → About: TOEIC → Confidentiality Agreement → tes.
@@ -20,13 +20,17 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
   - Bila ada tes yang belum selesai, login terisi kredensial tes itu sehingga tes dilanjutkan.
 - **Latihan per Part** (`/latihan`) — pilih Part, putar ulang/jeda audio, pindah soal bebas,
   tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio.
+- **Pusat Data** (`/data`) — inspeksi seluruh tabel data soal program CBT, record per record: kode
+  terenkode ditampilkan terdekode, audio dan gambar bisa diputar/dilihat, teks yang rusak di sumber disertai
+  teks rekonstruksi, kunci rekonstruksi diberi tanda, unduh CSV per tabel. Tabel berisi data pribadi peserta
+  tidak ikut ditampilkan.
 - **Riwayat** (`/riwayat`) — Score Report (estimasi Listening/Reading/Total), rincian per Part,
   Answer Sheet, dan layar review per soal (kunci, audio, transkrip).
 - Progres tersimpan otomatis di `localStorage`.
 
 ## Pemetaan data
 
-Sumber: ekspor CBT Visual FoxPro (`data_soal.json`, `gambar/`, `audio/`, `audio_pool/`).
+Sumber: ekspor data program CBT (`data_soal.json`, `gambar/`, `audio/`, `audio_pool/`).
 
 | Bagian | Soal | Isi yang dipetakan |
 | --- | --- | --- |
@@ -81,6 +85,14 @@ Tata letak dan logika CBT dibaca dari folder data program aslinya:
 ```bash
 python3 -I scripts/build-cbt-data.py "/path/ke/TOEIC CBT/iDTebooks" src/data/cbt.json
 ```
+
+Data halaman Pusat Data dibangun dari berkas indeks record (HTML berisi satu blob JSON):
+
+```bash
+python3 -I scripts/build-data-index.py "/path/ke/index.html"
+```
+
+Hasilnya `public/data/pusat-data.json`, dimuat hanya saat halaman `/data` dibuka.
 
 ## Struktur
 

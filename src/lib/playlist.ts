@@ -1,5 +1,5 @@
 import type { Segment } from "@/hooks/useAudioSequence";
-import type { Step } from "./exam-types";
+import type { Question, Step } from "./exam-types";
 import { LETTERS } from "./exam-types";
 import { EXAM, duration, question } from "./exam";
 
@@ -17,7 +17,7 @@ const GRAPHIC_ANSWER_MS = 12000;
  * The full narration for a listening step, in the order a candidate hears it.
  * `withAnswerTime` adds the silent answering pauses (simulation mode).
  */
-export function buildPlaylist(step: Step, withAnswerTime: boolean): Segment[] {
+export function buildPlaylist(step: Step, withAnswerTime: boolean, questionOf: (n: number) => Question = question): Segment[] {
   const segs: Segment[] = [];
 
   if (step.kind !== "group") {
@@ -30,7 +30,7 @@ export function buildPlaylist(step: Step, withAnswerTime: boolean): Segment[] {
   const part = step.part;
 
   if (part === 1 || part === 2) {
-    const q = question(nums[0]);
+    const q = questionOf(nums[0]);
     if (q.numberAudio) segs.push(clip(q.numberAudio, `Soal ${q.number}`));
     if (part === 2 && step.audio) segs.push(clip(step.audio, "Pertanyaan dibacakan"));
     q.optionAudio?.forEach((src, i) => {
@@ -51,7 +51,7 @@ export function buildPlaylist(step: Step, withAnswerTime: boolean): Segment[] {
       segs.push(clip(step.audio, cue));
     }
     for (const n of nums) {
-      const q = question(n);
+      const q = questionOf(n);
       segs.push(wait(withAnswerTime ? 900 : 500, `Soal ${n}`));
       if (q.numberAudio) segs.push(clip(q.numberAudio, `Soal ${n}`));
       if (q.audio) segs.push(clip(q.audio, `Soal ${n} dibacakan`));

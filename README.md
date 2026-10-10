@@ -19,7 +19,8 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
     sebelumnya dalam Part yang sama, Mark for Review, layar Stop dengan Review Options dan Finish.
   - Bila ada tes yang belum selesai, login terisi kredensial tes itu sehingga tes dilanjutkan.
 - **Latihan per Part** (`/latihan`) — pilih Part, putar ulang/jeda audio, pindah soal bebas,
-  tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio.
+  tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio. Toggle **Acak soal** memakai sistem acak
+  simulasi (urutan layar A–J, urutan pilihan 0–9, nomor mengikuti urutan tampil).
 - **Pusat Data** (`/data`) — inspeksi seluruh tabel data soal program CBT, record per record: kode
   terenkode ditampilkan terdekode, audio dan gambar bisa diputar/dilihat, teks yang rusak di sumber disertai
   teks rekonstruksi, kunci rekonstruksi diberi tanda, unduh CSV per tabel. Kolom identitas peserta
@@ -93,6 +94,16 @@ python3 -I scripts/build-data-index.py "/path/ke/index.html"
 ```
 
 Hasilnya `public/data/pusat-data.json`, dimuat hanya saat halaman `/data` dibuka.
+
+Gambar dan audio yang tersimpan terenkode didekode langsung dari tabel program (jalankan setelah
+`build-exam-data.mjs`, lalu bangun ulang data Pusat Data):
+
+```bash
+python3 -I scripts/decode-media.py "/path/ke/TOEIC CBT/iDTebooks"
+```
+
+Gambar = tiga bagian (`PREPICTURE` + `GAMBAR` + `ADDPCT`) digabung lalu disubstitusi byte → `public/data/gambar/`;
+klip narasi disubstitusi byte → `public/assets/audio_pool/`; materi uji kesiapan → `public/data/kesiapan/`.
 
 ## Struktur
 

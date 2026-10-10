@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowLeft, Headphones, History, PlayCircle, Save, Timer, Volume2 } from "lucide-react";
+import { ArrowLeft, Headphones, History, PlayCircle, Save, Shuffle, Timer, Volume2 } from "lucide-react";
 import type { Mode } from "@/lib/exam-types";
 import type { Session } from "@/lib/session";
 import { PART_INFO } from "@/lib/scoring";
 import { assetUrl, getAudio, unlockAudio } from "@/lib/audio";
-import { STEPS, stepIndexById } from "@/lib/exam";
+import { ORIGINAL_VIEW, shuffledView } from "@/lib/exam-view";
 
 const SOUND_CHECK = "audio/listening_061_snd1.mp3"; // "This is the end of the Listening test."
 
@@ -24,12 +24,13 @@ export function SetupScreen({
   saved: Session | null;
   volume: number;
   onVolume: (v: number) => void;
-  onStart: (opts: { name: string; parts: number[] }) => void;
+  onStart: (opts: { name: string; parts: number[]; shuffle: boolean }) => void;
   onResume: () => void;
   onDiscard: () => void;
 }) {
   const [name, setName] = useState("");
   const [parts, setParts] = useState<number[]>([1, 2, 3, 4, 5, 6, 7]);
+  const [shuffle, setShuffle] = useState(false);
   const [checking, setChecking] = useState(false);
 
   const soundCheck = () => {
@@ -47,7 +48,8 @@ export function SetupScreen({
   const togglePart = (p: number) =>
     setParts((cur) => (cur.includes(p) ? cur.filter((x) => x !== p) : [...cur, p].sort()));
 
-  const savedStep = saved ? STEPS[stepIndexById.get(saved.stepIds[saved.pos]) ?? 0] : null;
+  const savedView = saved?.form ? shuffledView(saved.form.screenVariant, saved.form.optionVariant) : ORIGINAL_VIEW;
+  const savedStep = saved ? savedView.step(saved.stepIds[saved.pos]) : null;
   const savedAnswered = saved ? Object.keys(saved.answers).length : 0;
 
   const simulasi = mode === "simulasi";
@@ -77,6 +79,7 @@ export function SetupScreen({
                 {saved.name ? `${saved.name} · ` : ""}
                 {savedAnswered} soal terjawab
                 {savedStep?.questions?.length ? ` · terakhir di soal ${savedStep.questions[0]}` : ""}
+                {saved.form ? " · soal diacak" : ""}
                 {simulasi && saved.readingDeadline ? " · timer Reading tetap berjalan" : ""}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
@@ -146,6 +149,32 @@ export function SetupScreen({
                 );
               })}
             </div>
+
+            <button
+              type="button"
+              role="switch"
+              aria-checked={shuffle}
+              onClick={() => setShuffle((v) => !v)}
+              className={`mt-3 flex w-full items-center gap-3 rounded-lg border px-3 py-3 text-left transition ${
+                shuffle ? "border-brand bg-brand-soft" : "border-line hover:bg-surface-2"
+              }`}
+            >
+              <Shuffle className={`h-4 w-4 shrink-0 ${shuffle ? "text-brand" : "text-muted"}`} />
+              <span className="flex-1">
+                <span className="block text-sm font-medium">Acak soal</span>
+                <span className="block text-xs text-muted">
+                  Urutan soal dan pilihan jawaban diacak seperti simulasi asli; nomor soal mengikuti urutan tampil.
+                </span>
+              </span>
+              <span
+                aria-hidden
+                className={`relative h-6 w-11 shrink-0 rounded-full transition ${shuffle ? "bg-brand" : "bg-line-strong"}`}
+              >
+                <span
+                  className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${shuffle ? "left-[22px]" : "left-0.5"}`}
+                />
+              </span>
+            </button>
           </div>
         )}
 
@@ -208,7 +237,7 @@ export function SetupScreen({
           disabled={!simulasi && parts.length === 0}
           onClick={() => {
             unlockAudio();
-            onStart({ name: name.trim(), parts: simulasi ? [1, 2, 3, 4, 5, 6, 7] : parts });
+            onStart({ name: name.trim(), parts: simulasi ? [1, 2, 3, 4, 5, 6, 7] : parts, shuffle: !simulasi && shuffle });
           }}
           className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-brand px-5 py-3 text-base font-semibold text-brand-ink hover:opacity-90 disabled:opacity-50"
         >

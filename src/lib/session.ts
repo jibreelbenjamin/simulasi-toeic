@@ -18,6 +18,8 @@ export interface Session {
   startedAt: number;
   /** Simulation: wall-clock deadline of the 75-minute Reading section. */
   readingDeadline: number | null;
+  /** Practice mode with shuffled questions: the simulation's delivery form in use. */
+  form?: { screenVariant: string; optionVariant: string };
 }
 
 export interface HistoryRecord {

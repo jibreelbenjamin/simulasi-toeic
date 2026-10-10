@@ -168,15 +168,31 @@ TYPE = {"C": "Teks", "N": "Angka", "L": "Ya/Tidak", "D": "Tanggal", "T": "Tangga
 FILE_KIND = {"audio": "audio", "jpeg": "gambar", "png": "gambar", "binary": "gambar", "obfuscated_image": "gambar"}
 
 
+# A screen picture is stored in up to three parts (PREPICTURE, GAMBAR, ADDPCT) that are joined
+# and decoded as one file by scripts/decode-media.py into public/data/gambar/.
+PICTURE_PARTS: dict[str, list[str]] = {}
+for table, fields_ in (("MSTQUEST", ("PREPICTURE",)), ("MSTGAMBAR", ("GAMBAR", "ADDPCT"))):
+    for r in source[table]["rows"]:
+        code = r.get("MSTQNO__decoded") or r["MSTQNO"]
+        PICTURE_PARTS.setdefault(code, []).extend(f for f in fields_ if f in r.get("__memo", {}))
+
+
+def public(rel: str) -> str | None:
+    return f"/{rel}" if (root / "public" / rel).exists() else None
+
+
 def file_for(table: str, field: str, row: dict, values: dict) -> str | None:
+    if field in ("PREPICTURE", "GAMBAR", "ADDPCT"):
+        code = values["MSTQNO"]
+        return public(f"data/gambar/{code}.png") or public(f"data/gambar/{code}.jpg")
+    if table == "READINESS":
+        return public(f"data/kesiapan/{values['URUTAN']}.mp3") or public(f"data/kesiapan/{values['URUTAN']}.jpg")
     if table == "DETSUARA":
         return asset(f"audio/detail_{values['SEQNO']}_{values['ABCD']}_{field.lower()}.mp3")
     if table == "MSTSUARA":
         return asset(f"audio/listening_{values['SEQNO']}_{field.lower()}.mp3")
     if table == "TBLSOUND":
         return asset(f"audio_pool/pool_{values['GRPCD']}_{values['SNDCD']}.mp3")
-    if table == "MSTGAMBAR" and field == "GAMBAR":
-        return asset(f"img/{values['MSTQNO']}.jpg") or asset(f"img/{values['MSTQNO']}.png")
     return None
 
 
@@ -250,6 +266,9 @@ for name, t in source.items():
                 continue
             src = file_for(name, k, r, values)
             x["src"] = src
+            parts = PICTURE_PARTS.get(values.get("MSTQNO", ""), [])
+            if k in parts:
+                x["part"] = f"{parts.index(k) + 1}/{len(parts)}"
             summary["audio" if x["file"] == "audio" else "images"] += 1
             if src:
                 summary["files_shipped"] += 1

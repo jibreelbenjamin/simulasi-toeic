@@ -20,6 +20,8 @@ export interface DataExtra {
   bytes?: number;
   /** Candidate photo: never shown. */
   hidden?: boolean;
+  /** "2/3": this field holds part 2 of a picture stored in 3 parts; src is the joined picture. */
+  part?: string;
 }
 
 export interface DataRow {

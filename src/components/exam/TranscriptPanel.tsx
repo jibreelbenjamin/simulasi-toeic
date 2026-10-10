@@ -1,17 +1,17 @@
 import { FileText } from "lucide-react";
 import transcripts from "@/data/transcripts.json";
-import { LETTERS, type Step } from "@/lib/exam-types";
+import { LETTERS, type Question, type Step } from "@/lib/exam-types";
 import { question } from "@/lib/exam";
 
 const T = transcripts as Record<string, string[]>;
 const text = (src?: string) => (src ? (T[src] ?? []).join(" ") : "");
 
-export function TranscriptPanel({ step }: { step: Step }) {
+export function TranscriptPanel({ step, questionOf = question }: { step: Step; questionOf?: (n: number) => Question }) {
   const nums = step.questions ?? [];
   let body: React.ReactNode = null;
 
   if (step.part === 1 || step.part === 2) {
-    const q = question(nums[0]);
+    const q = questionOf(nums[0]);
     body = (
       <div className="space-y-2">
         {step.part === 2 && <p className="font-medium text-ink">{text(step.audio)}</p>}

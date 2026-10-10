@@ -4,16 +4,9 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, Flag, LayoutGrid, LogOut, Timer, Volume2 } from "lucide-react";
 import type { Letter, Mode, Step } from "@/lib/exam-types";
-import {
-  LISTENING_END,
-  READING_END,
-  READING_MINUTES,
-  STEPS,
-  stepIndexById,
-  stepIndexOfQuestion,
-  stepLabel,
-} from "@/lib/exam";
-import { ANSWER_KEY } from "@/data/answer-key";
+import { LISTENING_END, READING_END, READING_MINUTES, STEPS, stepLabel } from "@/lib/exam";
+import { ORIGINAL_VIEW, shuffledView } from "@/lib/exam-view";
+import { randomForm } from "@/lib/form";
 import { buildPlaylist } from "@/lib/playlist";
 import { stopAudio, unlockAudio } from "@/lib/audio";
 import { useAudioSequence } from "@/hooks/useAudioSequence";
@@ -35,7 +28,8 @@ import { StepScreen } from "./StepScreen";
 
 type Phase = "setup" | "exam" | "result";
 
-const stepOf = (id: string): Step => STEPS[stepIndexById.get(id) ?? 0];
+/** Step lookup for section checks (the same in every delivery order). */
+const stepOf = (id: string): Step => ORIGINAL_VIEW.step(id);
 
 /** Every screen from the confidentiality notice to "Stop! This is the end of the test." */
 const simulationStepIds = () => STEPS.slice(0, READING_END + 1).map((s) => s.id);
@@ -72,7 +66,10 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   }, [phase, session]);
 
   // ---- derived -------------------------------------------------------------
-  const step = session ? stepOf(session.stepIds[session.pos]) : null;
+  const sv = session?.form?.screenVariant;
+  const ov = session?.form?.optionVariant;
+  const view = sv && ov ? shuffledView(sv, ov) : ORIGINAL_VIEW;
+  const step = session ? view.step(session.stepIds[session.pos]) : null;
   const readingStartPos = session ? session.stepIds.findIndex((id) => stepOf(id).section === "reading") : -1;
   const inReading = !!step && step.section === "reading";
   // Simulation: everything after the notice and before Reading plays by itself.
@@ -80,8 +77,8 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   const revealed = !!step && !!session && session.revealed.includes(step.id);
 
   const numbers = useMemo(
-    () => (session ? session.stepIds.flatMap((id) => stepOf(id).questions ?? []) : []),
-    [session],
+    () => (session ? session.stepIds.flatMap((id) => view.step(id).questions ?? []) : []),
+    [session, view],
   );
 
   // ---- clock ---------------------------------------------------------------
@@ -98,7 +95,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
         mode,
         name: session.name,
         parts: session.parts,
-        answers: session.answers,
+        answers: view.toOriginal(session.answers),
         startedAt: session.startedAt,
         finishedAt: Date.now(),
         ...(timedOut && { timedOut }),
@@ -113,7 +110,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
       setPhase("result");
       window.scrollTo({ top: 0 });
     },
-    [session, mode],
+    [session, mode, view],
   );
 
   // Clock tick; ends the test when the Reading time is up.
@@ -157,7 +154,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
 
   const jumpToQuestion = (n: number) => {
     if (!session) return;
-    const id = STEPS[stepIndexOfQuestion.get(n) ?? 0].id;
+    const id = view.stepIdOf(n);
     const pos = session.stepIds.indexOf(id);
     if (pos >= 0) goTo(pos);
     setNavOpen(false);
@@ -171,8 +168,8 @@ export default function ExamApp({ mode }: { mode: Mode }) {
 
   // ---- audio ----------------------------------------------------------------
   const segments = useMemo(
-    () => (step && step.section !== "reading" ? buildPlaylist(step, simulasi) : []),
-    [step, simulasi],
+    () => (step && step.section !== "reading" ? buildPlaylist(step, simulasi, view.question) : []),
+    [step, simulasi, view],
   );
   const onSequenceEnd = useCallback(() => {
     if (autoAdvance) next();
@@ -223,14 +220,18 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   }, [phase, step, locked, canNext, canBack, next, prev, answer]);
 
   // ---- start / resume -----------------------------------------------------
-  const start = ({ name, parts }: { name: string; parts: number[] }) => {
+  const start = ({ name, parts, shuffle }: { name: string; parts: number[]; shuffle: boolean }) => {
+    const form = !simulasi && shuffle ? randomForm() : null;
+    const ids = simulasi ? simulationStepIds() : practiceStepIds(parts);
     const s: Session = {
       version: 1,
       id: newId(),
       mode,
       name,
       parts,
-      stepIds: simulasi ? simulationStepIds() : practiceStepIds(parts),
+      // A shuffled form keeps every directions screen in place and reorders the screens of each part.
+      stepIds: form ? form.order.filter((id) => ids.includes(id)) : ids,
+      ...(form && { form: { screenVariant: form.screenVariant, optionVariant: form.optionVariant } }),
       pos: 0,
       answers: {},
       flagged: [],
@@ -390,7 +391,8 @@ export default function ExamApp({ mode }: { mode: Mode }) {
           answers={session.answers}
           onAnswer={answer}
           disabled={locked}
-          revealFor={revealed ? (n) => ANSWER_KEY[n] : undefined}
+          revealFor={revealed ? view.key : undefined}
+          questionOf={view.question}
           showTranscript={revealed}
           activeLetter={activeLetter}
           flagged={session.flagged}
@@ -447,6 +449,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
               </button>
               <span className="mx-auto hidden text-xs text-muted sm:block">
                 Layar {session.pos + 1} dari {session.stepIds.length}
+                {session.form ? " · soal diacak" : ""}
                 {unanswered ? ` · ${unanswered} soal belum dijawab` : " · semua soal terjawab"}
               </span>
               {!simulasi && step.kind === "group" && !revealed && (

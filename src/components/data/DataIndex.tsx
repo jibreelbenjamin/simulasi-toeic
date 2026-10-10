@@ -289,6 +289,7 @@ function Cell({ field, value, row }: { field: DataField; value: string; row: Dat
     return (
       <span className={`inline-flex items-center gap-1 ${x.src ? "text-brand" : "text-muted"}`}>
         <Icon className="h-3.5 w-3.5" /> {x.file === "audio" ? "Audio" : "Gambar"}
+        {x.part && ` · bagian ${x.part}`}
       </span>
     );
   }
@@ -386,11 +387,18 @@ function Value({ value, extra }: { value: string; extra?: NonNullable<DataRow["x
     if (!extra.src) {
       return <p className="text-muted">{extra.file === "audio" ? "Audio" : "Gambar"} tersimpan di sumber{size}; berkasnya tidak disertakan di simulasi.</p>;
     }
-    return extra.file === "audio" ? (
-      <audio controls preload="none" src={extra.src} className="h-9 w-full max-w-md" />
-    ) : (
-      // eslint-disable-next-line @next/next/no-img-element -- source pictures shown at natural size
-      <img src={extra.src} alt="" className="max-h-80 rounded-lg border border-line bg-white" />
+    if (extra.file === "audio") return <audio controls preload="none" src={extra.src} className="h-9 w-full max-w-md" />;
+    const [i, n] = (extra.part ?? "1/1").split("/");
+    return (
+      <>
+        {n !== "1" && (
+          <p className="mb-2 text-xs text-muted">
+            Bagian {i} dari {n}{size}. Gambar utuh hasil penggabungan bagian-bagiannya lalu didekode:
+          </p>
+        )}
+        {/* eslint-disable-next-line @next/next/no-img-element -- decoded pictures shown at natural size */}
+        <img src={extra.src} alt="" className="max-h-80 rounded-lg border border-line bg-white" />
+      </>
     );
   }
   return (

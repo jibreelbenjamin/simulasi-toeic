@@ -1,7 +1,7 @@
 "use client";
 
 import { Headphones } from "lucide-react";
-import type { Answers, Letter, Step, TextBlock } from "@/lib/exam-types";
+import type { Answers, Letter, Question, Step, TextBlock } from "@/lib/exam-types";
 import { PASSAGES, question } from "@/lib/exam";
 import { REFERS } from "@/data/passages";
 import { assetUrl } from "@/lib/audio";
@@ -22,6 +22,8 @@ export interface StepScreenProps {
   flagged?: number[];
   onToggleFlag?: (n: number) => void;
   audioBar?: React.ReactNode;
+  /** Question as shown on this screen (renumbered and reordered when the test is shuffled). */
+  questionOf?: (n: number) => Question;
 }
 
 export function StepScreen(props: StepScreenProps) {
@@ -117,12 +119,13 @@ function GroupScreen({
   flagged,
   onToggleFlag,
   audioBar,
+  questionOf = question,
 }: StepScreenProps) {
   const nums = step.questions ?? [];
   const block = (n: number, compact = false) => (
     <QuestionBlock
       key={n}
-      q={question(n)}
+      q={questionOf(n)}
       selected={answers[n]}
       onSelect={onAnswer ? (l) => onAnswer(n, l) : undefined}
       disabled={disabled}
@@ -133,7 +136,7 @@ function GroupScreen({
       compact={compact}
     />
   );
-  const transcript = showTranscript && step.section === "listening" && <TranscriptPanel step={step} />;
+  const transcript = showTranscript && step.section === "listening" && <TranscriptPanel step={step} questionOf={questionOf} />;
   const partName = PART_INFO[step.part];
 
   const heading = (

@@ -24,6 +24,6 @@ export default function SavedResult() {
     );
   }
 
-  if (record.cbt) return <CbtResult key={record.id} record={record} onDone={() => router.push("/riwayat")} />;
+  if (record.cbt) return <CbtResult key={record.id} record={record} onDone={() => router.push("/")} />;
   return <ResultScreen key={record.id} record={record} />;
 }

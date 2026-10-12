@@ -470,3 +470,16 @@ select.cbt-input {
     animation: none;
   }
 }
+
+/* Flashcard turning over */
+.flash-in {
+  animation: flash-in 0.28s cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  transform-origin: center;
+}
+@keyframes flash-in {
+  from { opacity: 0; transform: perspective(1200px) rotateY(-70deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .flash-in { animation: none; }
+}

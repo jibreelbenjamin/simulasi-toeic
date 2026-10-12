@@ -32,6 +32,13 @@ export const ORIGINAL_VIEW: ExamView = {
 
 const cache = new Map<string, ExamView>();
 
+/** Short note on what a practice form shuffles, e.g. "soal & pilihan diacak". */
+export function shuffleLabel(form?: { screenVariant: string; optionVariant: string }) {
+  if (!form) return "";
+  const what = [form.screenVariant !== "-" && "soal", form.optionVariant !== "-" && "pilihan"].filter(Boolean);
+  return what.length ? `${what.join(" & ")} diacak` : "";
+}
+
 export function shuffledView(screenVariant: string, optionVariant: string): ExamView {
   const id = `${screenVariant}${optionVariant}`;
   const hit = cache.get(id);

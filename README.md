@@ -18,15 +18,18 @@ dengan audio, foto, grafik, dan teks bacaan, plus estimasi skor dan pembahasan p
     Reading timer 75 menit, petunjuk pindah otomatis setelah 30 detik, Back hanya ke layar soal
     sebelumnya dalam Part yang sama, Mark for Review, layar Stop dengan Review Options dan Finish.
   - Bila ada tes yang belum selesai, login terisi kredensial tes itu sehingga tes dilanjutkan.
-- **Latihan per Part** (`/latihan`) — pilih Part, putar ulang/jeda audio, pindah soal bebas,
-  tombol **Cek Jawaban** yang menampilkan kunci dan transkrip audio. Toggle **Acak soal** memakai sistem acak
-  simulasi (urutan layar A–J, urutan pilihan 0–9, nomor mengikuti urutan tampil).
+- **Latihan per Part** (`/latihan`) — dua tipe:
+  - **Soal**: putar ulang/jeda audio (jeda 1 detik sebelum tiap pilihan dibacakan), pindah soal bebas, tombol
+    **Cek Jawaban** dengan kunci dan transkrip. Toggle **Acak soal** dan **Acak pilihan jawaban** memakai sistem
+    acak simulasi (urutan layar A–J, urutan pilihan 0–9, nomor mengikuti urutan tampil).
+  - **Flashcard**: kartu per soal (opsional acak), balik untuk melihat kunci dan transkrip, tandai sudah/belum hafal.
+- **Daftar Soal & Jawaban** (`/daftar-soal`) — 200 soal dengan kunci dan transkrip, saring per Part, cari kata.
 - **Pusat Data** (`/data`) — inspeksi seluruh tabel data soal program CBT, record per record: kode
   terenkode ditampilkan terdekode, audio dan gambar bisa diputar/dilihat, teks yang rusak di sumber disertai
   teks rekonstruksi, kunci rekonstruksi diberi tanda, unduh CSV per tabel. Kolom identitas peserta
   disamarkan bila terisi.
-- **Riwayat** (`/riwayat`) — Score Report (estimasi Listening/Reading/Total), rincian per Part,
-  Answer Sheet, dan layar review per soal (kunci, audio, transkrip).
+- **Riwayat** (di beranda) — Score Report, rincian per Part, Answer Sheet, dan review per soal. Ekspor/impor
+  sebagai kode base64 (tumpuk atau ganti), hapus dengan konfirmasi.
 - Progres tersimpan otomatis di `localStorage`.
 
 ## Pemetaan data
@@ -108,7 +111,7 @@ klip narasi disubstitusi byte → `public/assets/audio_pool/`; materi uji kesiap
 ## Struktur
 
 ```
-src/app/                 halaman: / (onboarding), /simulasi (CBT), /latihan, /riwayat, /hasil
+src/app/                 halaman: / (onboarding + riwayat), /simulasi (CBT), /latihan, /daftar-soal, /data, /hasil
 src/components/cbt/      program CBT: login, layar pra-tes, layar soal, review, score report
 src/components/exam/     mode latihan: layar soal, navigasi, pemutar audio, pembahasan
 src/data/                exam.json, cbt.json (tata letak CBT), passages, answer-key.ts, transcripts.json

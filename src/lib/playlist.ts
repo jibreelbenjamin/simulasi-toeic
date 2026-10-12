@@ -35,7 +35,8 @@ export function buildPlaylist(step: Step, withAnswerTime: boolean, questionOf: (
     if (part === 2 && step.audio) segs.push(clip(step.audio, "Pertanyaan dibacakan"));
     q.optionAudio?.forEach((src, i) => {
       const cue = `Pilihan (${LETTERS[i]})`;
-      segs.push(wait(350, cue));
+      // Practice: a one-second gap before each option is read.
+      segs.push(wait(withAnswerTime ? 350 : 1000, cue));
       segs.push(clip(LETTER_AUDIO[i], cue));
       segs.push(clip(src, cue));
     });

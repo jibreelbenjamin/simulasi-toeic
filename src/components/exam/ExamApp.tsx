@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { ChevronLeft, ChevronRight, Eye, Flag, LayoutGrid, LogOut, Timer, Volume2 } from "lucide-react";
 import type { Letter, Mode, Step } from "@/lib/exam-types";
 import { LISTENING_END, READING_END, READING_MINUTES, STEPS, stepLabel } from "@/lib/exam";
-import { ORIGINAL_VIEW, shuffledView } from "@/lib/exam-view";
-import { randomForm } from "@/lib/form";
+import { ORIGINAL_VIEW, shuffleLabel, shuffledView } from "@/lib/exam-view";
+import { practiceForm, shuffled } from "@/lib/form";
 import { buildPlaylist } from "@/lib/playlist";
 import { stopAudio, unlockAudio } from "@/lib/audio";
 import { useAudioSequence } from "@/hooks/useAudioSequence";
@@ -23,10 +23,11 @@ import { AudioStatus } from "./AudioStatus";
 import { ConfirmDialog } from "./ConfirmDialog";
 import { Navigator } from "./Navigator";
 import { ResultScreen } from "./ResultScreen";
-import { SetupScreen } from "./SetupScreen";
+import { Flashcards } from "./Flashcards";
+import { SetupScreen, type StartOptions } from "./SetupScreen";
 import { StepScreen } from "./StepScreen";
 
-type Phase = "setup" | "exam" | "result";
+type Phase = "setup" | "exam" | "result" | "flash";
 
 /** Step lookup for section checks (the same in every delivery order). */
 const stepOf = (id: string): Step => ORIGINAL_VIEW.step(id);
@@ -59,6 +60,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   const [navOpen, setNavOpen] = useState(false);
   const [confirm, setConfirm] = useState<null | "finish" | "exit">(null);
   const [now, setNow] = useState(() => Date.now());
+  const [deck, setDeck] = useState<number[]>([]);
 
   // ---- persistence -------------------------------------------------------
   useEffect(() => {
@@ -220,9 +222,16 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   }, [phase, step, locked, canNext, canBack, next, prev, answer]);
 
   // ---- start / resume -----------------------------------------------------
-  const start = ({ name, parts, shuffle }: { name: string; parts: number[]; shuffle: boolean }) => {
-    const form = !simulasi && shuffle ? randomForm() : null;
+  const start = ({ name, parts, kind, shuffleQuestions, shuffleOptions, shuffleCards }: StartOptions) => {
     const ids = simulasi ? simulationStepIds() : practiceStepIds(parts);
+    if (kind === "flashcard") {
+      const numbers = ids.flatMap((id) => stepOf(id).questions ?? []);
+      setDeck(shuffleCards ? shuffled(numbers) : numbers);
+      setPhase("flash");
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const form = shuffleQuestions || shuffleOptions ? practiceForm(shuffleQuestions, shuffleOptions) : null;
     const s: Session = {
       version: 1,
       id: newId(),
@@ -256,6 +265,10 @@ export default function ExamApp({ mode }: { mode: Mode }) {
   };
 
   // ---- render ---------------------------------------------------------------
+  if (phase === "flash") {
+    return <Flashcards deck={deck} volume={volume} onVolume={setVolume} onExit={() => setPhase("setup")} />;
+  }
+
   if (phase === "result" && record) {
     return (
       <ResultScreen
@@ -449,7 +462,7 @@ export default function ExamApp({ mode }: { mode: Mode }) {
               </button>
               <span className="mx-auto hidden text-xs text-muted sm:block">
                 Layar {session.pos + 1} dari {session.stepIds.length}
-                {session.form ? " · soal diacak" : ""}
+                {shuffleLabel(session.form) ? ` · ${shuffleLabel(session.form)}` : ""}
                 {unanswered ? ` · ${unanswered} soal belum dijawab` : " · semua soal terjawab"}
               </span>
               {!simulasi && step.kind === "group" && !revealed && (

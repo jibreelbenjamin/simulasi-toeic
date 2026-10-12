@@ -68,9 +68,26 @@ export function buildForm(screenVariant: string, optionVariant: string): Form {
   return form;
 }
 
-export function randomForm(): Form {
-  const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
-  return buildForm(pick(SCREEN_VARIANTS), pick(OPTION_VARIANTS));
+/** Variant name that keeps the original screen or option order. */
+export const NO_SHUFFLE = "-";
+
+const pick = <T,>(xs: T[]) => xs[Math.floor(Math.random() * xs.length)];
+
+/** A delivery form with the screen order, the option order, or both drawn at random. */
+export function practiceForm(shuffleScreens: boolean, shuffleOptions: boolean): Form {
+  return buildForm(shuffleScreens ? pick(SCREEN_VARIANTS) : NO_SHUFFLE, shuffleOptions ? pick(OPTION_VARIANTS) : NO_SHUFFLE);
+}
+
+export const randomForm = (): Form => practiceForm(true, true);
+
+/** Fisher-Yates shuffle (returns a new array). */
+export function shuffled<T>(xs: T[]): T[] {
+  const out = [...xs];
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
 }
 
 /** The question as the candidate sees it: renumbered, options in delivery order. */

@@ -87,7 +87,7 @@ export default function Home() {
             <p className="mt-1 text-sm text-muted">Belajar per Part dengan kunci dan transkrip.</p>
             <ul className="mt-4 space-y-1.5 text-sm text-muted">
               <li className="flex gap-2">
-                <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0" /> Pilih Part yang ingin dilatih
+                <SlidersHorizontal className="mt-0.5 h-4 w-4 shrink-0" /> Tipe soal atau flashcard, Part bebas dipilih
               </li>
               <li className="flex gap-2">
                 <RotateCcw className="mt-0.5 h-4 w-4 shrink-0" /> Putar ulang &amp; jeda audio sesuka hati
@@ -107,21 +107,29 @@ export default function Home() {
           headphone atau speaker.
         </p>
 
-        <Link
-          href="/data"
-          className="group mt-8 flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:border-line-strong hover:shadow-md"
-        >
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-            <Database className="h-5 w-5" />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block font-semibold">Pusat Data</span>
-            <span className="block text-sm text-muted">
-              Transparansi hasil analisis inspeksi program CBT TOEIC, record per record.
-            </span>
-          </span>
-          <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5" />
-        </Link>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          {(
+            [
+              ["/daftar-soal", ListChecks, "Daftar Soal & Jawaban", "200 soal dengan kunci jawaban dan transkrip audio, disaring per Part."],
+              ["/data", Database, "Pusat Data", "Transparansi hasil analisis inspeksi program CBT TOEIC, record per record."],
+            ] as const
+          ).map(([href, Icon, label, note]) => (
+            <Link
+              key={href}
+              href={href}
+              className="group flex items-center gap-4 rounded-2xl border border-line bg-surface p-5 shadow-sm transition hover:border-line-strong hover:shadow-md"
+            >
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <Icon className="h-5 w-5" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold">{label}</span>
+                <span className="block text-sm text-muted">{note}</span>
+              </span>
+              <ArrowRight className="h-4 w-4 shrink-0 text-muted transition group-hover:translate-x-0.5" />
+            </Link>
+          ))}
+        </div>
 
         <HistoryView />
       </main>

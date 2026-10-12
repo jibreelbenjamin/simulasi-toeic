@@ -17,6 +17,7 @@ export function QuestionBlock({
   flagged,
   onToggleFlag,
   compact,
+  hideUnanswered,
 }: {
   q: Question;
   selected?: Letter;
@@ -27,6 +28,8 @@ export function QuestionBlock({
   flagged?: boolean;
   onToggleFlag?: () => void;
   compact?: boolean;
+  /** With the key shown, say nothing when the question was not answered. */
+  hideUnanswered?: boolean;
 }) {
   const letters = LETTERS.slice(0, q.options.length);
   const audioOnly = q.options.every((o) => !o);
@@ -111,7 +114,7 @@ export function QuestionBlock({
         })}
       </div>
 
-      {correct && (
+      {correct && !(hideUnanswered && !selected) && (
         <p className="mt-3 text-sm sm:pl-11">
           {selected === correct ? (
             <span className="font-medium text-ok">Benar.</span>
